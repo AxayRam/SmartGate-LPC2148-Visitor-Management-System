@@ -610,7 +610,7 @@ The complete project report and milestone specification is included in the repos
 ## 15. Author and License
 
 **Author:** Axay
-**GitHub:** [@your-username](https://github.com/your-username)
+**GitHub:** [@Axay Ram](https://github.com/your-username)
 
 **License:** add a `LICENSE` file (for example MIT) and update this section.
 
