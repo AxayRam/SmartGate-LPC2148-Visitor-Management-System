@@ -1,76 +1,99 @@
+<div align="center">
+
 # SmartGate: Authorized Visitor Management System with Password-Protected RTC Configuration
 
 ![MCU](https://img.shields.io/badge/MCU-NXP%20LPC2148%20(ARM7TDMI--S)-blue.svg)
 ![Language](https://img.shields.io/badge/Language-Embedded%20C%20(Register--Level)-brightgreen.svg)
 ![IDE](https://img.shields.io/badge/IDE-Keil%20%C2%B5Vision-orange.svg)
-![Interface](https://img.shields.io/badge/Peripherals-16x2%20LCD%20%7C%204x4%20Keypad%20%7C%20RTC%20%7C%20UART0-purple.svg)
+![Peripherals](https://img.shields.io/badge/Peripherals-16x2%20LCD%20%7C%204x4%20Keypad%20%7C%20RTC%20%7C%20UART0%20%7C%20EINT1-purple.svg)
 
-**SmartGate** is an **ARM7 (LPC2148)** embedded visitor access control and occupancy tracking system written in register-level Embedded C. It validates 6-character Visitor IDs entered on a **4×4 matrix keypad** against an authorized Flash-resident database, records timestamped entries and exits using the **on-chip Real-Time Clock (RTC)**, calculates stay duration (including midnight rollover), displays real-time prompts on a **16×2 character LCD**, transmits detailed audit logs over **UART0 (9600 baud, 8N1)** to a PC serial terminal, and protects RTC date/time configuration behind a **hardware external interrupt (`EINT1`)** and password-authenticated **Administrator Mode**.
+**An ARM7 (LPC2148) standalone visitor access control, occupancy tracking, and audit logging system with interrupt-driven, password-protected Real-Time Clock (RTC) configuration.**
+
+</div>
 
 ---
 
 ## Table of Contents
 
-- [Project Overview & Objectives](#project-overview--objectives)
-- [Hardware Setup](#hardware-setup)
-- [System Architecture](#system-architecture)
-- [Hardware Requirements & Pin Configuration](#hardware-requirements--pin-configuration)
-- [Repository & Code Structure](#repository--code-structure)
-- [Step-by-Step Operation & Live LCD Output](#step-by-step-operation--live-lcd-output)
-- [Keypad Layout & Demo Credentials](#keypad-layout--demo-credentials)
-- [Sample UART0 Serial Terminal Logs](#sample-uart0-serial-terminal-logs)
-- [Build & Flash Guide (Keil µVision + Flash Magic)](#build--flash-guide-keil-µvision--flash-magic)
-- [Validation Checklist](#validation-checklist)
-- [Advantages, Limitations & Future Scope](#advantages-limitations--future-scope)
-- [Project Documentation](#project-documentation)
+| # | Section | Overview |
+| :---: | :--- | :--- |
+| **1** | [Project Overview & Objectives](#1-project-overview--objectives) | Core goals, security features & system capabilities |
+| **2** | [Hardware Setup Photos](#2-hardware-setup-photos) | Full LPC2148 board setup & peripheral wiring photos |
+| **3** | [System Architecture](#3-system-architecture) | End-to-end hardware & firmware block diagram |
+| **4** | [Pin Diagram & Hardware Connections](#4-pin-diagram--hardware-connections) | Visual pinout, ASCII schematic, pin table & clocks |
+| **5** | [Complete System Workflow](#5-complete-system-workflow) | Full state flowchart for Boot, Entry, Exit & Admin modes |
+| **6** | [Step-by-Step Operation & Live LCD Output](#6-step-by-step-operation--live-lcd-output) | Operational walkthrough with live 16×2 LCD photos |
+| **7** | [Keypad Layout & Demo Credentials](#7-keypad-layout--demo-credentials) | 4×4 matrix keymap, passwords & authorized Visitor IDs |
+| **8** | [Sample UART0 Serial Terminal Logs](#8-sample-uart0-serial-terminal-logs) | Captured 9600 8N1 PC terminal audit log output |
+| **9** | [Repository & Code Structure](#9-repository--code-structure) | Directory layout & module-by-module file breakdown |
+| **10** | [Build & Flash Guide (Keil µVision + Flash Magic)](#10-build--flash-guide-keil-µvision--flash-magic) | Step-by-step compilation and ISP flashing instructions |
+| **11** | [Validation Checklist](#11-validation-checklist) | Verified functional & edge-case test results |
+| **12** | [Advantages, Limitations & Future Scope](#12-advantages-limitations--future-scope) | Strengths, current constraints & planned upgrades |
+| **13** | [Project Documentation](#13-project-documentation) | Complete project report & milestone specification PDF |
 
 ---
 
-## Project Overview & Objectives
+## 1. Project Overview & Objectives
 
-SmartGate operates as a standalone gate access controller on an LPC2148 development board:
+**SmartGate** is built on the **NXP LPC2148 (ARM7TDMI-S)** microcontroller using register-level Embedded C. It controls gate access for predefined authorized visitors, maintains live occupancy and visit duration, and exposes timestamped audit trails on a PC serial terminal.
 
-- **Password-Gated Startup:** Requires a 4-digit system startup password (`2508`) on boot with masked (`*`) entry and a 30-second lockout after 3 consecutive failed attempts.
-- **Authorized Visitor Validation:** Accepts 6-character alphanumeric IDs (`A26BC0`–`A26BC9`) via a 4×4 keypad and validates them against `ID_ARRAY` stored in read-only program memory.
-- **Entry & Exit Management:** Dedicated push-button switches (`SW1` and `SW2`) trigger Entry Mode and Exit Mode, preventing duplicate entries, invalid exits, and over-capacity (`GATE FULL` at 10 active visitors).
-- **Duration & Occupancy Tracking:** Maintains active visitor records in RAM, increments/decrements occupancy (`INSIDE=XX`), and computes stay duration (`HH:MM:SS`) on exit, including midnight rollover handling.
-- **Interrupt-Driven Admin RTC Configuration:** Pressing `SW3` triggers `EINT1` (`P0.14`, VIC Channel 15) to enter a password-protected (`1111`) Administrator Menu for updating RTC day, date (with leap-year validation), and time.
-- **Dual Monitoring:** Local feedback via a **16×2 LCD (JHD 162A)** and timestamped event auditing over **UART0** to a PC terminal.
-
----
-
-## Hardware Setup
-
-The system was implemented and tested on a **Vector India ARM7 (LPC2148) Advanced Development Board (Series 1.1)** interfaced with a **JHD 162A 16×2 LCD**, an external **4×4 membrane matrix keypad**, **active-low push buttons**, an onboard **32.768 kHz RTC crystal**, and **RS-232 / UART0** via **ADM232 / MAX232**.
-
-| Full Hardware Setup (Top View) | Peripheral & Jumper Wiring Overview |
-| :---: | :---: |
-| ![Hardware Setup Top View](images/01-hardware-setup-top-view.jpeg) | ![Hardware Wiring Overview](images/02-hardware-wiring-overview.jpeg) |
+### Key Objectives
+- **Password-Gated Boot:** Require a 4-digit startup password (`2508`) before entering User Mode, locking the system for 30 seconds after 3 consecutive failed attempts.
+- **Flash-Based Visitor Validation:** Accept 6-character alphanumeric Visitor IDs (`A26BC0`–`A26BC9`) via a 4×4 matrix keypad and reject unauthorized IDs.
+- **Entry & Exit Tracking:** Use dedicated switches (`SW1` and `SW2`) to register authorized entries and exits, blocking duplicate entries, unknown exits, and over-capacity entries (`GATE FULL` at 10 active visitors).
+- **Duration Calculation:** Timestamp every transaction using the internal **RTC (32.768 kHz)** and calculate stay duration (`HH:MM:SS`) on exit, including midnight rollover handling.
+- **Interrupt-Driven Admin RTC Configuration:** Trigger Administrator Mode via external hardware interrupt **`EINT1` (`SW3` on `P0.14`)**, protected by an admin password (`1111`), with leap-year-aware calendar date and time updates.
+- **Dual Monitoring:** Display prompts, clock, and status on a **16×2 LCD (JHD 162A)** while transmitting full timestamped logs over **UART0 (9600 baud, 8N1)**.
 
 ---
 
-## System Architecture
+## 2. Hardware Setup Photos
+
+Implemented and tested on a **Vector India ARM7 (LPC2148) Advanced Development Board (Series 1.1)** with a 16×2 LCD, external 4×4 membrane keypad, active-low push buttons, onboard 32.768 kHz RTC crystal, and DB9 RS-232 (`ADM232` / `MAX232`) UART0 interface.
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center">
+      <img src="images/01-hardware-setup-top-view.jpeg" alt="SmartGate LPC2148 Full Hardware Setup Top View" width="420" />
+      <br />
+      <b>Full Hardware Setup (Top View)</b><br />
+      <sub>LPC2148 Board, 16x2 LCD, 4x4 Keypad, SW1/SW2/SW3, USB Power & UART0 DB9</sub>
+    </td>
+    <td align="center">
+      <img src="images/02-hardware-wiring-overview.jpeg" alt="SmartGate LPC2148 Peripheral Wiring Overview" width="320" />
+      <br />
+      <b>Peripheral & Jumper Wiring Overview</b><br />
+      <sub>Port 0 LCD/UART/EINT1 & Port 1 Keypad/Switch Interfacing</sub>
+    </td>
+  </tr>
+</table>
+</div>
+
+---
+
+## 3. System Architecture
 
 ```mermaid
 flowchart LR
     subgraph Inputs["User & Control Inputs"]
-        KP["4x4 Matrix Keypad\n(P1.16-P1.19 Rows, P1.20-P1.23 Cols)\nID, Password & RTC Input"]
-        SW1["SW1 - Entry Switch\n(P1.24 Active-Low)"]
-        SW2["SW2 - Exit Switch\n(P1.25 Active-Low)"]
-        SW3["SW3 - Admin Interrupt\n(P0.14 / EINT1 Falling-Edge)"]
+        KP["4x4 Matrix Keypad\nP1.16-P1.19 Rows | P1.20-P1.23 Cols\nID, Password & RTC Input"]
+        SW1["SW1 - Entry Switch\nP1.24 Active-Low"]
+        SW2["SW2 - Exit Switch\nP1.25 Active-Low"]
+        SW3["SW3 - Admin Interrupt\nP0.14 / EINT1 Falling-Edge"]
     end
 
     subgraph MCU["NXP LPC2148 (ARM7TDMI-S | CCLK 60 MHz, PCLK 15 MHz)"]
-        FLASH["Flash Program Memory\nAuthorized IDs (A26BC0-A26BC9)\nSystem & Admin Passwords"]
-        VIC["VIC & EINT1 ISR\n(Channel 15, Slot 0)"]
-        RTC["On-Chip RTC\n(External 32.768 kHz Crystal)"]
-        LOGIC["Entry / Exit / Auth Logic\nDuration & Leap-Year Validation"]
-        RAM["RAM Visitor Table\nold[10] & Occupancy Count (l)"]
+        FLASH["Flash Program Memory\nAuthorized IDs A26BC0-A26BC9\nSystem & Admin Passwords"]
+        VIC["VIC & EINT1 ISR\nChannel 15, Slot 0"]
+        RTC["On-Chip RTC\nExternal 32.768 kHz Crystal"]
+        LOGIC["Core Firmware Logic\nValidation, Duration & Leap-Year Check"]
+        RAM["RAM Visitor Records\nold[10] & Occupancy Count l"]
     end
 
     subgraph Outputs["Local & PC Outputs"]
-        LCD["16x2 Character LCD (JHD 162A)\n8-bit Data (P0.16-P0.23), RS (P0.8), EN (P0.9)"]
-        UART["UART0 -> MAX232 -> PC Terminal\n(P0.0 TXD0, P0.1 RXD0 | 9600 8N1)"]
+        LCD["16x2 Character LCD (JHD 162A)\nD0-D7: P0.16-P0.23 | RS: P0.8 | EN: P0.9"]
+        UART["UART0 -> MAX232 -> PC Terminal\nTXD0: P0.0 | RXD0: P0.1 | 9600 8N1"]
     end
 
     KP --> LOGIC
@@ -86,155 +109,231 @@ flowchart LR
 
 ---
 
-## Hardware Requirements & Pin Configuration
+## 4. Pin Diagram & Hardware Connections
 
-### Hardware Components
+### Visual Pin Connection Diagram
 
-| Component | Purpose |
-| :--- | :--- |
-| **NXP LPC2148 Development Board** | ARM7TDMI-S 32-bit microcontroller |
-| **16×2 Character LCD (JHD 162A)** | Local status, prompts, clock & error display |
-| **4×4 Matrix Keypad** | Alphanumeric Visitor ID, password & RTC input |
-| **SW1 & SW2 Push Buttons** | Visitor Entry and Exit mode triggers |
-| **SW3 Push Button (`EINT1`)** | Hardware external interrupt for Admin Mode |
-| **32.768 kHz Crystal + Backup Cell** | Dedicated clock source for the internal RTC |
-| **UART0 / MAX232 / DB9 Cable** | RS-232 serial logging to PC (HyperTerminal / PuTTY / Tera Term) |
-| **Regulated Power Supply (USB / 5V)** | Board and peripheral power |
+```mermaid
+flowchart LR
+    subgraph P0["LPC2148 Port 0"]
+        P0_0["P0.0 (TXD0)"]
+        P0_1["P0.1 (RXD0)"]
+        P0_8["P0.8 (GPIO Out)"]
+        P0_9["P0.9 (GPIO Out)"]
+        P0_14["P0.14 (EINT1)"]
+        P0_16_23["P0.16 - P0.23 (GPIO Out)"]
+    end
 
-### Firmware Pin Mapping (LPC2148)
+    subgraph P1["LPC2148 Port 1"]
+        P1_16_19["P1.16 - P1.19 (GPIO Out)"]
+        P1_20_23["P1.20 - P1.23 (GPIO In)"]
+        P1_24["P1.24 (GPIO In)"]
+        P1_25["P1.25 (GPIO In)"]
+    end
 
-> [!NOTE]
-> The pin table below reflects the exact GPIO and peripheral register configuration implemented in the C firmware (`lcd_init.c`, `keypad.c`, `smart_gate.c`, `intrupt_inti.c`, `uart.c`).
+    subgraph EXT["External Peripherals"]
+        MAX["MAX232 -> PC DB9\n(9600 baud, 8N1)"]
+        LCD_C["16x2 LCD Control\nRS & EN (RW = GND)"]
+        LCD_D["16x2 LCD Data Bus\nD0 - D7 (8-Bit Mode)"]
+        SW3_B["SW3 Admin Button\n(Active-Low + Pull-Up)"]
+        KP_R["4x4 Keypad Rows\nR0 - R3"]
+        KP_C["4x4 Keypad Columns\nC0 - C3"]
+        SW1_B["SW1 Entry Button\n(Active-Low)"]
+        SW2_B["SW2 Exit Button\n(Active-Low)"]
+    end
 
-| Peripheral / Signal | LPC2148 Pin(s) | Direction / Mode | Source File |
-| :--- | :--- | :--- | :--- |
-| **LCD Data `D0–D7`** | `P0.16 – P0.23` | GPIO Output (8-bit mode) | `lcd_init.c` |
-| **LCD `RS` / `EN`** | `P0.8` (`RS`), `P0.9` (`EN`) | GPIO Output (`RW` tied to `GND`) | `lcd_init.c` |
-| **Keypad Rows (`R0–R3`)** | `P1.16 – P1.19` | GPIO Output | `keypad.c` |
-| **Keypad Columns (`C0–C3`)** | `P1.20 – P1.23` | GPIO Input (20 ms debounce) | `keypad.c` |
-| **SW1 (Entry Mode)** | `P1.24` | GPIO Input (active-low, 10 ms debounce) | `smart_gate.c` |
-| **SW2 (Exit Mode)** | `P1.25` | GPIO Input (active-low, 10 ms debounce) | `smart_gate.c` |
-| **SW3 (Admin Mode)** | `P0.14` (`EINT1`) | Falling-edge IRQ (VIC Ch. 15, Slot 0) | `intrupt_inti.c` |
-| **UART0 `TXD0` / `RXD0`** | `P0.0` (`TXD0`), `P0.1` (`RXD0`) | UART0 (`9600` baud, `8N1`) | `uart.c` |
-| **RTC Clock** | Internal RTC (`CLKSRC=1`, `CLKEN=1`) | External 32.768 kHz oscillator | `rtc_init.c` |
+    P0_0 --> MAX
+    MAX --> P0_1
+    P0_8 --> LCD_C
+    P0_9 --> LCD_C
+    P0_16_23 --> LCD_D
+    SW3_B --> P0_14
+    P1_16_19 --> KP_R
+    KP_C --> P1_20_23
+    SW1_B --> P1_24
+    SW2_B --> P1_25
+```
 
-### Clock Configuration (`smart_gate.h`)
+### LPC2148 Hardware Pinout Schematic
 
-- **Crystal / Base Clock (`CCLK` macro):** `12 MHz`
-- **PLL Output (`PLL`):** `CCLK * 5` = `60 MHz`
-- **Peripheral Clock (`PCLK`):** `PLL / 4` = `15 MHz`
-- **UART0 Divisor:** `PCLK / (16 * 9600)` = `97` (`9600 baud, 8N1`)
+```text
+                       +-----------------------------------+
+                       |           NXP LPC2148             |
+                       |           (ARM7TDMI-S)            |
+                       |                                   |
+  UART0 TXD0 --------> | P0.0                       P1.16  | -----> Keypad Row 0 (R0)
+  UART0 RXD0 <-------- | P0.1                       P1.17  | -----> Keypad Row 1 (R1)
+                       |                            P1.18  | -----> Keypad Row 2 (R2)
+  LCD RS ------------> | P0.8                       P1.19  | -----> Keypad Row 3 (R3)
+  LCD EN ------------> | P0.9                       P1.20  | <----- Keypad Col 0 (C0)
+  (LCD RW -> GND)      |                            P1.21  | <----- Keypad Col 1 (C1)
+                       |                            P1.22  | <----- Keypad Col 2 (C2)
+  SW3 (Admin EINT1) -> | P0.14 (EINT1 / VIC Ch.15)  P1.23  | <----- Keypad Col 3 (C3)
+                       |                            P1.24  | <----- SW1 (Entry Switch)
+  LCD D0 - D7 -------> | P0.16 - P0.23 (8-Bit Bus)  P1.25  | <----- SW2 (Exit Switch)
+                       |                                   |
+  32.768 kHz XTAL ---> | RTCX1 / RTCX2 (On-Chip RTC)       |
+  12 MHz XTAL -------> | XTAL1 / XTAL2 (CCLK 60MHz/PCLK15M)|
+                       +-----------------------------------+
+```
+
+### Pin Configuration Table
+
+| Peripheral / Signal | LPC2148 Pin(s) | Direction / Function | Configuration Details | Source File |
+| :--- | :--- | :--- | :--- | :--- |
+| **LCD Data `D0–D7`** | `P0.16 – P0.23` | GPIO Output | 8-bit parallel data bus (`PINSEL1` GPIO) | `lcd_init.c` |
+| **LCD `RS` / `EN`** | `P0.8` (`RS`), `P0.9` (`EN`) | GPIO Output | Control pins (`RW` grounded for write-only) | `lcd_init.c` |
+| **Keypad Rows (`R0–R3`)** | `P1.16 – P1.19` | GPIO Output | Active-low row scanning | `keypad.c` |
+| **Keypad Columns (`C0–C3`)** | `P1.20 – P1.23` | GPIO Input | Column read with 20 ms debounce | `keypad.c` |
+| **SW1 (Visitor Entry)** | `P1.24` | GPIO Input | Active-low switch, 10 ms debounce | `smart_gate.c` |
+| **SW2 (Visitor Exit)** | `P1.25` | GPIO Input | Active-low switch, 10 ms debounce | `smart_gate.c` |
+| **SW3 (Admin Interrupt)** | `P0.14` (`EINT1`) | External IRQ | Falling-edge triggered, VIC Ch. 15, Slot 0 (`0x2F`) | `intrupt_inti.c` |
+| **UART0 `TXD0` / `RXD0`** | `P0.0` / `P0.1` | Serial UART | `9600` baud, 8-bit, No parity, 1 stop (`8N1`) | `uart.c` |
+| **RTC Clock** | `RTCX1` / `RTCX2` | Internal RTC | External 32.768 kHz crystal (`CCR = 0x11`) | `rtc_init.c` |
+
+### Clock & Prescaler Settings (`smart_gate.h`)
+- **Crystal (`CCLK` macro):** `12 MHz`
+- **PLL Clock (`PLL`):** `12 MHz * 5 = 60 MHz`
+- **Peripheral Clock (`PCLK`):** `60 MHz / 4 = 15 MHz`
+- **UART0 Divisor:** `15,000,000 / (16 * 9600) = 97`
 
 ---
 
-## Repository & Code Structure
+## 5. Complete System Workflow
 
-```text
-├── README.md
-├── .gitignore
-├── SmartGate - Authorized Visitor Management System with Password-Protected RTC Configuration.pdf
-├── images/
-│   ├── 01-hardware-setup-top-view.jpeg
-│   ├── 02-hardware-wiring-overview.jpeg
-│   ├── 03-lcd-startup-banner.jpeg
-│   ├── 04-lcd-rtc-idle-display.jpeg
-│   ├── 05-lcd-visitor-id-input.jpeg
-│   ├── 06-lcd-entry-confirmed.jpeg
-│   ├── 07-lcd-admin-password-prompt.jpeg
-│   ├── 08-lcd-auth-success.jpeg
-│   ├── 09-lcd-admin-menu.jpeg
-│   └── 10-lcd-admin-update-day.jpeg
-└── REQUIRED_FILE_FOR_PROJECT_FINAL/
-    └── REQUIRED_FILE_FOR_PROJECT/
-        ├── smart_gate.c / smart_gate.h     # Main loop, system password gate, SW1/SW2 polling & config macros
-        ├── entry_mode.c / entry_mode.h     # Authorized ID database, duplicate/capacity check & entry logging
-        ├── exit_mode.c / exit_mode.h       # Active visitor lookup, stay duration math & record removal
-        ├── admin_mode.c / admin_mode.h     # Admin auth, RTC menu, leap-year date/time/day updates & LCD clock
-        ├── intrupt_inti.c / intrupt_inti.h # EINT1 (P0.14) + VIC Channel 15 interrupt initialization & ISR
-        ├── keypad.c / keypad.h             # 4x4 matrix scanning, row/col decoding & 20 ms key debounce
-        ├── lcd_init.c / lcd_init.h         # 8-bit 16x2 LCD driver (commands, strings, integers, floats)
-        ├── rtc_init.c / rtc_init.h         # LPC2148 / LPC2129 RTC clock initialization
-        ├── uart.c / uart.h                 # UART0 9600-8N1 driver (TX char/string, RX char)
-        └── delay.c / delay.h               # Software delay routines (us, ms, s)
+```mermaid
+flowchart TD
+    START(["Power On / Reset"]) --> INIT["Initialize Peripherals:\nEINT1/VIC, RTC, UART0, Keypad, LCD"]
+    INIT --> BANNER["Display SMART_GATE & SYSTEM ON..\nSend Boot Banner over UART0"]
+    BANNER --> SYSPASS["Prompt SYS_ENT_PASS on LCD\nRead 4-Digit Password (2508)"]
+
+    SYSPASS --> CHK_SYS{"Password\nCorrect?"}
+    CHK_SYS -- "No (< 3 tries)" --> WRONG_SYS["Display wrong_pass N times"] --> SYSPASS
+    CHK_SYS -- "No (3 tries)" --> LOCK30["Lock System 30s\nLog SYSTEM LOCK 30s to UART0"] --> SYSPASS
+    CHK_SYS -- "Yes" --> IDLE["Main Loop: Display Live RTC\nHH:MM:SS DAY / DD/MM/YYYY"]
+
+    IDLE --> POLL_SW{"Switch\nPressed?"}
+
+    POLL_SW -- "SW1 (P1.24)" --> ENT_CAP{"Occupancy\nl >= 10?"}
+    ENT_CAP -- "Yes" --> ENT_FULL["Display & Log GATE FULL"] --> IDLE
+    ENT_CAP -- "No" --> ENT_ID["Read 6-Char ID (Enter_ID:A00BC0)"]
+    ENT_ID --> ENT_VAL{"Valid ID &\nNot Inside?"}
+    ENT_VAL -- "Valid & Outside" --> ENT_OK["Save Timestamp in old[l], l++\nLCD: ENTRY_CONFIRM | UART0 Log"] --> IDLE
+    ENT_VAL -- "Already Inside" --> ENT_DUP["LCD: ALREADY INSIDE | UART0 Log"] --> IDLE
+    ENT_VAL -- "Unknown ID" --> ENT_INV["LCD: INVALID ID | UART0 Log"] --> IDLE
+
+    POLL_SW -- "SW2 (P1.25)" --> EXT_EMP{"Occupancy\nl == 0?"}
+    EXT_EMP -- "Yes" --> EXT_NONE["LCD: NO MEMBER INSIDE"] --> IDLE
+    EXT_EMP -- "No" --> EXT_ID["Read 6-Char ID (EXIT_ID:A00BC0)"]
+    EXT_ID --> EXT_FND{"Found in\nold[0..l-1]?"}
+    EXT_FND -- "Yes" --> EXT_OK["Compute Duration HH:MM:SS\nShift old[], l--\nLCD: EXIT_CONFIRM | UART0 Log"] --> IDLE
+    EXT_FND -- "No" --> EXT_NO["LCD: NO_ENTRY_AVAIL | UART0 Log"] --> IDLE
+
+    POLL_SW -- "SW3 (EINT1 P0.14)" --> ADM_PASS["Log ADMIN REQU\nPrompt ADMIN_ENT_PASS (1111)"]
+    ADM_PASS --> CHK_ADM{"Admin Pass\nCorrect?"}
+    CHK_ADM -- "No (< 3 tries)" --> ADM_WRG["Display wrong_pass N time"] --> ADM_PASS
+    CHK_ADM -- "No (3 tries)" --> ADM_FAIL["Display auth fail\nLog AUTHENTICATION FAIL"] --> ADM_PASS
+    CHK_ADM -- "Yes" --> ADM_MENU["Log Old RTC\nMenu: 1=rtc 2=day 3=ex 4=date 5=time"]
+    ADM_MENU -- "1, 2, 4, 5" --> ADM_UPD["Update & Validate Day/Date/Time\n(Leap-Year Aware)"] --> ADM_MENU
+    ADM_MENU -- "3 (Exit)" --> ADM_EXIT["Log New RTC to UART0\nReturn from EINT1 ISR"] --> IDLE
 ```
 
 ---
 
-## Step-by-Step Operation & Live LCD Output
+## 6. Step-by-Step Operation & Live LCD Output
 
-### 1. System Boot & Startup Authentication
+### Phase 1: Startup Banner & Normal RTC Idle Mode
+1. On boot, `main()` initializes `EINT1`, RTC, UART0, Keypad, and LCD, then displays `SMART_GATE` and `SYSTEM ON..`.
+2. After entering the system startup password (`2508`), the main loop continuously calls `print()` to show live time, weekday, and date on the 16×2 LCD.
 
-1. On reset, `main()` configures `P1.24` (`SW1`) and `P1.25` (`SW2`) as inputs and initializes `EINT1`/VIC, RTC, UART0, Keypad, and LCD.
-2. The LCD shows `SMART_GATE` followed by `SYSTEM ON..`, while UART0 prints the startup banner.
-3. The user must enter the 4-digit system password (`2508`) via the keypad (`*` acts as backspace, `#` confirms):
-   - **Correct password:** Displays `correct_pass`, logs `USER MODE` with the current RTC timestamp over UART0, and enters the main loop.
-   - **Wrong password:** Displays `wrong_pass<N>times`. After **3 failed attempts**, the system locks for **30 seconds** (`SYSTEM LOCK 30s.`) and logs the lockout to UART0.
-
-| Startup Banner (`SMART_GATE`) | Normal Idle RTC Display (`HH:MM:SS DAY` / `DD/MM/YYYY`) |
-| :---: | :---: |
-| ![LCD Startup Banner](images/03-lcd-startup-banner.jpeg) | ![LCD RTC Idle Display](images/04-lcd-rtc-idle-display.jpeg) |
-
----
-
-### 2. Normal Idle Mode
-
-In the main `while(1)` loop, `print()` continuously refreshes the 16×2 LCD with the live RTC time and weekday on Line 1 (`HH:MM:SS WEDNES`) and the date on Line 2 (`03/12/2026`), while polling `SW1` (`P1.24`) and `SW2` (`P1.25`).
-
----
-
-### 3. Visitor Entry Mode (`SW1` — `P1.24`)
-
-1. Pressing **SW1** invokes `entry_mode()`.
-2. If occupancy `l >= 10`, it displays `GATE FULL`, logs `GATE FULL` to UART0, and returns.
-3. Otherwise, the LCD prompts `Enter_ID:A00BC0` on Line 1. Enter a 6-character ID (e.g., `A26BC0`) using the 4×4 keypad (`*` deletes the last character).
-4. The firmware validates the ID against `ID_ARRAY` (`A26BC0`–`A26BC9`) and checks active RAM records `old[0..l-1]`:
-   - **Authorized & not inside:** Stores the ID and RTC entry timestamp (`DOM`, `MONTH`, `YEAR`, `HOUR`, `MIN`, `SEC`) into `old[l]`, increments `l`, displays `SUCCESS..` / `ENTRY_CONFIRM`, and transmits `ENTRY_CONFIRM`, timestamp, and `INSIDE=XX` over UART0.
-   - **Already inside:** Displays `ALREADY INSIDE` and logs the duplicate attempt to UART0.
-   - **Unregistered ID:** Displays `INVALID ID` and logs `NOT FOUND, FAILED` with timestamp to UART0.
-
-| Entering 6-Character Visitor ID (`A26BC...`) | Entry Confirmed (`SUCCESS..` / `ENTRY_CONFIRM`) |
-| :---: | :---: |
-| ![LCD Visitor ID Input](images/05-lcd-visitor-id-input.jpeg) | ![LCD Entry Confirmed](images/06-lcd-entry-confirmed.jpeg) |
+<div align="center">
+<table>
+  <tr>
+    <td align="center">
+      <img src="images/03-lcd-startup-banner.jpeg" alt="LCD Startup Banner SMART_GATE" width="360" />
+      <br />
+      <b>1. System Startup Banner</b><br />
+      <sub>LCD displays <code>SMART_GATE</code> on initialization</sub>
+    </td>
+    <td align="center">
+      <img src="images/04-lcd-rtc-idle-display.jpeg" alt="LCD Live RTC Idle Display" width="360" />
+      <br />
+      <b>2. Normal Idle RTC Display</b><br />
+      <sub>Live time, weekday &amp; date: <code>17:17:17 WEDNES</code> / <code>03/12/2026</code></sub>
+    </td>
+  </tr>
+</table>
+</div>
 
 ---
 
-### 4. Visitor Exit Mode (`SW2` — `P1.25`)
+### Phase 2: Visitor Entry & Exit Mode (`SW1` / `SW2`)
+- **Entry (`SW1` on `P1.24`):** Prompts `Enter_ID:A00BC0`. The user types a 6-character ID (with `*` acting as backspace). Valid IDs (`A26BC0`–`A26BC9`) not already inside are timestamped into `old[l]`, `l` is incremented, `SUCCESS.. / ENTRY_CONFIRM` appears on the LCD, and UART0 logs the entry. Duplicate entries display `ALREADY INSIDE`; unknown IDs display `INVALID ID`; full capacity (`l == 10`) displays `GATE FULL`.
+- **Exit (`SW2` on `P1.25`):** Prompts `EXIT_ID:A00BC0`. If found in `old[0..l-1]`, calculates stay duration `HH:MM:SS` (handling midnight rollover via `+86400s`), displays `SUCCESS.. / EXIT_CONFIRM`, removes the record via `memmove()`, decrements `l`, and logs exit + duration to UART0.
 
-1. Pressing **SW2** invokes `exit_mode()`.
-2. If `l == 0`, it displays `NO MEMBER INSIDE` and logs `NO ENTRY AVAILABLE` to UART0.
-3. Otherwise, it prompts `EXIT_ID:A00BC0` and reads the 6-character ID.
-4. If the ID is found in `old[0..l-1]`:
-   - Computes total stay duration in seconds (`t_out - t_in`, adding `86400` if `d < 0` for midnight rollover) and formats it as `HH:MM:SS`.
-   - Displays `SUCCESS..` / `EXIT_CONFIRM` on the LCD.
-   - Logs `EXIT DONE= <ID>`, exit timestamp, `DURATION:HH:MM:SS`, and updated `INSIDE=XX` count to UART0.
-   - Shifts remaining records via `memmove()` and decrements `l`.
-5. If the ID is not currently inside, displays `NO_ENTRY_AVAIL` and logs `NO ENTRY FOUND` to UART0.
-
----
-
-### 5. Password-Protected Admin Mode (`SW3` — `P0.14 / EINT1`)
-
-1. Pressing **SW3** triggers a falling-edge **EINT1** interrupt (`ext0_virq0_isr`), which logs `ADMIN REQU` to UART0 and calls `menu()`.
-2. The LCD prompts `ADMIN_ENT_PASS` and masks digits with `*` (`*` acts as backspace, `#` confirms).
-3. Entering the admin password (`1111`) displays `correct_pass`, logs `ENTER ADMIN MODE` and the `old` RTC timestamp to UART0, and opens the 5-option Admin Menu (`1=rtc 2=day 3=ex` / `4=date 5=time`):
-   - **`1` — Update Full RTC:** Sequentially updates Day (`0–6`), Time (`HH`, `MM`, `SS`), and Date (`YYYY`, `MM`, `DD`).
-   - **`2` — Update Day:** Accepts `0` (`SUN`) through `6` (`SATUR`) and writes `DOW`.
-   - **`3` — Exit Admin Mode:** Logs the `new` RTC timestamp to UART0 and returns from Admin Mode.
-   - **`4` — Update Date:** Validates Year (`2000–2099`), Month (`1–12`), and Day (`1–max_date`) with full **leap-year awareness** (`(YEAR % 400 == 0) || (YEAR % 4 == 0 && YEAR % 100 != 0)`).
-   - **`5` — Update Time:** Validates Hour (`0–12`), Minute (`0–59`), and Second (`0–59`).
-4. Three consecutive wrong password attempts display `auth fail` and transmit `AUTHENTICATION FAIL` with timestamp to UART0.
-
-| Admin Password Prompt (`****`) | Authentication Success |
-| :---: | :---: |
-| ![LCD Admin Password Prompt](images/07-lcd-admin-password-prompt.jpeg) | ![LCD Auth Success](images/08-lcd-auth-success.jpeg) |
-
-| Admin RTC Menu (`1..5`) | Updating Day of Week (`0-6`) |
-| :---: | :---: |
-| ![LCD Admin Menu](images/09-lcd-admin-menu.jpeg) | ![LCD Admin Update Day](images/10-lcd-admin-update-day.jpeg) |
+<div align="center">
+<table>
+  <tr>
+    <td align="center">
+      <img src="images/05-lcd-visitor-id-input.jpeg" alt="LCD Visitor ID Input Screen" width="360" />
+      <br />
+      <b>3. Visitor ID Input (<code>SW1</code> Entry Mode)</b><br />
+      <sub>Entering 6-character ID <code>A26BC...</code> via 4x4 keypad</sub>
+    </td>
+    <td align="center">
+      <img src="images/06-lcd-entry-confirmed.jpeg" alt="LCD Entry Confirmed Screen" width="360" />
+      <br />
+      <b>4. Entry Confirmed</b><br />
+      <sub>Authorized ID accepted: <code>SUCCESS..</code> / <code>ENTRY_CONFIRM</code></sub>
+    </td>
+  </tr>
+</table>
+</div>
 
 ---
 
-## Keypad Layout & Demo Credentials
+### Phase 3: Interrupt-Driven Admin Mode (`SW3` / `EINT1` on `P0.14`)
+1. Pressing **SW3** fires `ext0_virq0_isr()`, logs `ADMIN REQU` over UART0, and opens `menu()`.
+2. The admin enters password `1111` (masked as `*` on LCD). Three failures display `auth fail` and log `AUTHENTICATION FAIL` to UART0.
+3. Upon authentication (`correct_pass`), the old RTC value is logged to UART0 and the 5-option menu appears (`1=rtc 2=day 3=ex` / `4=date 5=time`).
+4. Validated updates support Year (`2000–2099`), Month (`1–12`), Day of Month (`1–28/29/30/31` with leap-year validation), Weekday (`0–6`), Hour (`0–12`), Minute (`0–59`), and Second (`0–59`). Selecting `3` logs the new RTC value and exits Admin Mode.
+
+<div align="center">
+<table>
+  <tr>
+    <td align="center">
+      <img src="images/07-lcd-admin-password-prompt.jpeg" alt="LCD Admin Password Prompt" width="360" />
+      <br />
+      <b>5. Masked Admin Password Prompt</b><br />
+      <sub><code>ADMIN_ENT_PASS</code> with masked <code>***_</code> input</sub>
+    </td>
+    <td align="center">
+      <img src="images/08-lcd-auth-success.jpeg" alt="LCD Authentication Success" width="360" />
+      <br />
+      <b>6. Authentication Verified</b><br />
+      <sub>LCD confirms <code>correct_pass</code> before opening Admin Menu</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="images/09-lcd-admin-menu.jpeg" alt="LCD Admin RTC Configuration Menu" width="360" />
+      <br />
+      <b>7. Admin Configuration Menu</b><br />
+      <sub><code>1=rtc 2=day 3=ex</code> / <code>4=date 5=time</code></sub>
+    </td>
+    <td align="center">
+      <img src="images/10-lcd-admin-update-day.jpeg" alt="LCD Admin Update Day Prompt" width="360" />
+      <br />
+      <b>8. Updating RTC Day of Week</b><br />
+      <sub><code>enter_day_0-6</code> (0=SUN through 6=SATUR)</sub>
+    </td>
+  </tr>
+</table>
+</div>
+
+---
+
+## 7. Keypad Layout & Demo Credentials
 
 ### 4×4 Matrix Keypad Mapping (`keypad.c`)
 
@@ -243,23 +342,23 @@ In the main `while(1)` loop, `print()` continuously refreshes the 16×2 LCD with
 | **Row 0 (`P1.16`)** | `1` | `2` | `3` | `A` |
 | **Row 1 (`P1.17`)** | `4` | `5` | `6` | `B` |
 | **Row 2 (`P1.18`)** | `7` | `8` | `9` | `C` |
-| **Row 3 (`P1.19`)** | `*` (Backspace) | `0` | `#` (Confirm) | `D` |
+| **Row 3 (`P1.19`)** | `*` *(Backspace)* | `0` | `#` *(Confirm)* | `D` |
 
-### Default Laboratory Demo Settings
+### Default Laboratory Demo Constants
 
-| Parameter | Value in Code | Location |
+| Parameter | Value in Firmware | Source File |
 | :--- | :--- | :--- |
 | **System Startup Password** | `2508` | `smart_gate.c` (`pass1`) |
 | **Admin Mode Password** | `1111` | `admin_mode.c` (`pass`) |
 | **Authorized Visitor IDs** | `A26BC0` – `A26BC9` (10 IDs) | `entry_mode.c` (`ID_ARRAY`) |
-| **Max Active Occupancy** | `10` simultaneous visitors | `entry_mode.c` / `smart_gate.h` (`old[10]`) |
-| **UART0 Baud / Framing** | `9600` baud, `8N1` | `smart_gate.h` / `uart.c` |
+| **Max Active Occupancy** | `10` simultaneous visitors | `smart_gate.h` (`old[10]`) |
+| **UART0 Settings** | `9600` baud, `8N1` | `smart_gate.h` / `uart.c` |
 
 ---
 
-## Sample UART0 Serial Terminal Logs
+## 8. Sample UART0 Serial Terminal Logs
 
-Connect a PC serial terminal (PuTTY, Tera Term, or HyperTerminal) at **9600 baud, 8 data bits, No parity, 1 stop bit (8N1)**:
+Connect any PC serial terminal (PuTTY, Tera Term, or HyperTerminal) at **`9600` baud, 8 data bits, No parity, 1 stop bit (`8N1`)**:
 
 ```text
 ------------------------------------------
@@ -325,56 +424,89 @@ DAY:WED
 
 ---
 
-## Build & Flash Guide (Keil µVision + Flash Magic)
+## 9. Repository & Code Structure
 
-1. **Create / Open Keil µVision Project:**
-   - Select device **NXP LPC2148** (`Philips LPC2148`) and include the standard `Startup.s` file.
-   - Add all `.c` and `.h` files from `REQUIRED_FILE_FOR_PROJECT_FINAL/REQUIRED_FILE_FOR_PROJECT/` to the Target Source Group.
-2. **Configure Target Options:**
-   - Set **Target -> Xtal (MHz)** to `12.0` MHz.
-   - Under **Output**, enable **Create HEX File**.
+```text
+├── README.md
+├── .gitignore
+├── SmartGate - Authorized Visitor Management System with Password-Protected RTC Configuration.pdf
+├── images/
+│   ├── 01-hardware-setup-top-view.jpeg
+│   ├── 02-hardware-wiring-overview.jpeg
+│   ├── 03-lcd-startup-banner.jpeg
+│   ├── 04-lcd-rtc-idle-display.jpeg
+│   ├── 05-lcd-visitor-id-input.jpeg
+│   ├── 06-lcd-entry-confirmed.jpeg
+│   ├── 07-lcd-admin-password-prompt.jpeg
+│   ├── 08-lcd-auth-success.jpeg
+│   ├── 09-lcd-admin-menu.jpeg
+│   └── 10-lcd-admin-update-day.jpeg
+└── REQUIRED_FILE_FOR_PROJECT_FINAL/
+    └── REQUIRED_FILE_FOR_PROJECT/
+        ├── smart_gate.c / smart_gate.h     # Main entry, boot password, SW1/SW2 polling & config macros
+        ├── entry_mode.c / entry_mode.h     # Flash ID list (A26BC0-A26BC9), duplicate/capacity checks
+        ├── exit_mode.c / exit_mode.h       # Active visitor search, duration math & record removal
+        ├── admin_mode.c / admin_mode.h     # Admin auth, RTC menu, leap-year validation & LCD clock
+        ├── intrupt_inti.c / intrupt_inti.h # EINT1 (P0.14) + VIC Channel 15 setup and ISR
+        ├── keypad.c / keypad.h             # 4x4 matrix scanning and 20 ms key debounce
+        ├── lcd_init.c / lcd_init.h         # 8-bit 16x2 LCD driver (cmd, data, str, int, float)
+        ├── rtc_init.c / rtc_init.h         # LPC2148 / LPC2129 RTC clock initialization
+        ├── uart.c / uart.h                 # UART0 9600-8N1 TX/RX driver
+        └── delay.c / delay.h               # Microsecond, millisecond & second delay routines
+```
+
+---
+
+## 10. Build & Flash Guide (Keil µVision + Flash Magic)
+
+1. **Create Keil µVision Project:**
+   - Select target device **NXP LPC2148** (`Philips LPC2148`) and include the standard `Startup.s` file.
+   - Add all `.c` and `.h` files from `REQUIRED_FILE_FOR_PROJECT_FINAL/REQUIRED_FILE_FOR_PROJECT/` to your Source Group.
+2. **Configure Target Settings:**
+   - Set **Target -> Xtal (MHz)** to `12.0`.
+   - Under **Output**, check **Create HEX File**.
 3. **Compile & Build:**
-   - Press **F7** (Build Target) and verify `0 Error(s)`.
-4. **Flash to LPC2148 Board:**
-   - Set the board's **ISP** switch/jumper as required, connect UART0/USB-to-Serial, and open **Flash Magic**.
-   - Select `LPC2148`, COM port, `9600` baud, `12.000` MHz oscillator, load the compiled `.hex` file, and click **Start**.
-   - Switch out of ISP mode and press **RST** to run SmartGate while monitoring UART0 at `9600 8N1`.
+   - Build the project (`F7`) and verify `0 Error(s)`.
+4. **Flash Firmware via Flash Magic:**
+   - Enable **ISP** mode on the LPC2148 board, connect UART0 to your PC, open **Flash Magic**, select `LPC2148`, COM port, `9600` baud, and `12.000` MHz oscillator, load the `.hex` file, and click **Start**.
+   - Disable ISP mode, press **RST**, and monitor UART0 at `9600 8N1`.
 
 ---
 
-## Validation Checklist
+## 11. Validation Checklist
 
-- [x] Boot banner and system password verification (`2508`) with `*` masking and 30 s lockout on 3 failures
-- [x] Live RTC time, weekday, and date display on 16×2 LCD
-- [x] Authorized Visitor ID acceptance (`A26BC0`–`A26BC9`) and rejection of unknown IDs
-- [x] Duplicate entry blocking (`ALREADY INSIDE`) and empty/unknown exit blocking (`NO MEMBER INSIDE` / `NO_ENTRY_AVAIL`)
-- [x] Accurate stay duration calculation (`HH:MM:SS`) including midnight rollover
-- [x] `EINT1` (`P0.14`) interrupt triggering password-protected (`1111`) Admin Mode
-- [x] Leap-year-aware calendar date, day, and time updates with `old` / `new` RTC UART0 audit logs
+- [x] Startup banner (`SMART_GATE` / `SYSTEM ON..`) and boot password (`2508`) with 30 s lockout on 3 failures
+- [x] Continuous live RTC time, weekday, and date display on 16×2 LCD
+- [x] Authorized ID entry (`A26BC0`–`A26BC9`) and rejection of unregistered IDs
+- [x] Duplicate entry rejection (`ALREADY INSIDE`) and invalid exit rejection (`NO MEMBER INSIDE` / `NO_ENTRY_AVAIL`)
+- [x] Stay duration calculation (`HH:MM:SS`) with midnight rollover support
+- [x] `EINT1` (`P0.14`) interrupt entering password-protected (`1111`) Admin Mode
+- [x] Leap-year-aware calendar date, weekday, and time editing with `old` / `new` RTC UART0 logging
 
 ---
 
-## Advantages, Limitations & Future Scope
+## 12. Advantages, Limitations & Future Scope
 
 ### Advantages
-- Standalone operation with immediate local feedback on 16×2 LCD and keypad input.
-- Prevents unauthorized access, duplicate entries, and invalid exits.
-- Protects RTC configuration behind a hardware interrupt and password authentication.
-- Provides timestamped serial audit logs for PC-side record capture.
+- Standalone operation with instant local feedback on the 16×2 LCD and 4×4 keypad.
+- Prevents unauthorized entry, duplicate check-ins, and invalid check-outs.
+- Protects RTC configuration using a hardware external interrupt and password authentication.
+- Generates timestamped UART0 audit logs for PC-side capture.
 
 ### Limitations
-- Authorized Visitor IDs and passwords are stored as compile-time constants in firmware.
-- Active visitor records (`old[10]`) are stored in volatile RAM and cleared on system reset.
-- Requires a PC serial connection to archive historical UART0 logs.
+- Authorized Visitor IDs and passwords are hardcoded in Flash program memory.
+- Active visitor records (`old[10]`) reside in volatile RAM and reset on power loss.
+- Historical log storage relies on an external PC serial terminal.
 
 ### Future Scope
-- **External I2C EEPROM (e.g., AT24C256):** Persist authorized IDs, credentials, and visitor logs across power cycles.
-- **Dynamic User Management:** Allow administrators to add/remove Visitor IDs and change passwords directly from Admin Mode.
-- **Wi-Fi / IoT Integration (ESP8266):** Sync occupancy and logs to a cloud dashboard and support NTP time synchronization.
-- **RFID / Biometric Reader:** Replace or pair manual keypad ID entry with contactless RFID cards for faster gate throughput.
+- **External I2C EEPROM (e.g., AT24C256):** Persist authorized IDs, credentials, and historical logs across power cycles.
+- **Dynamic User Management:** Add/remove Visitor IDs and change passwords directly from Admin Mode without reflashing.
+- **Wi-Fi / Cloud Connectivity (ESP8266):** Sync occupancy/audit logs to a web dashboard and enable NTP time sync.
+- **RFID / Biometric Integration:** Upgrade from manual keypad ID entry to contactless RFID badges.
 
 ---
 
-## Project Documentation
+## 13. Project Documentation
 
-- Full specification and milestone report: [SmartGate - Authorized Visitor Management System with Password-Protected RTC Configuration.pdf](./SmartGate%20-%20Authorized%20Visitor%20Management%20System%20with%20Password-Protected%20RTC%20Configuration.pdf)
+The complete project report and milestone specification PDF is included in the repository root as:
+`SmartGate - Authorized Visitor Management System with Password-Protected RTC Configuration.pdf`
