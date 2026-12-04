@@ -79,13 +79,13 @@ Implemented and tested on a **Vector India ARM7 (LPC2148) Advanced Development B
 <table>
   <tr>
     <td align="center">
-      <img src="images/01-hardware-setup-top-view_1.jpeg" alt="SmartGate LPC2148 full hardware setup, top view" width="420" />
+      <img src="images/01-hardware-setup-top-view.jpeg" alt="SmartGate LPC2148 full hardware setup, top view" width="420" />
       <br />
       <b>Full Hardware Setup (Top View)</b><br />
       <sub>LPC2148 board, 16x2 LCD, 4x4 keypad, push buttons, USB power and UART0 DB9</sub>
     </td>
     <td align="center">
-      <img src="images/02-hardware-wiring-overview_1.jpeg" alt="SmartGate LPC2148 peripheral wiring overview" width="320" />
+      <img src="images/02-hardware-wiring-overview.jpeg" alt="SmartGate LPC2148 peripheral wiring overview" width="320" />
       <br />
       <b>Peripheral and Jumper Wiring</b><br />
       <sub>Port 0 (LCD, UART, EINT1) and Port 1 (keypad, switches)</sub>
@@ -140,7 +140,7 @@ flowchart LR
 ### Proteus Simulation Schematic
 
 <div align="center">
-  <img src="images/11-proteus-simulation-schematic_1.png" alt="SmartGate Proteus simulation schematic" width="680" />
+  <img src="images/11-proteus-simulation-schematic.png" alt="SmartGate Proteus simulation schematic" width="680" />
   <br />
   <b>Proteus Circuit Schematic (ARM7 / LPC21xx simulation)</b><br />
   <sub>LM016L LCD (data P0.16-P0.23, RS = P0.8, EN = P0.9), 4x4 keypad (P1.16-P1.23), SW1/SW2 (P1.24/P1.25), SW3 on EINT1 with 10k pull-up (P0.14), UART0 through COMPIM and virtual terminal (P0.0/P0.1)</sub>
@@ -246,13 +246,13 @@ flowchart TD
 <table>
   <tr>
     <td align="center">
-      <img src="images/03-lcd-startup-banner_1.jpeg" alt="LCD startup banner SMART_GATE" width="360" />
+      <img src="images/03-lcd-startup-banner.jpeg" alt="LCD startup banner SMART_GATE" width="360" />
       <br />
       <b>1. System Startup Banner</b><br />
       <sub>LCD shows <code>SMART_GATE</code> on initialization</sub>
     </td>
     <td align="center">
-      <img src="images/04-lcd-rtc-idle-display_1.jpeg" alt="LCD live RTC idle display" width="360" />
+      <img src="images/04-lcd-rtc-idle-display.jpeg" alt="LCD live RTC idle display" width="360" />
       <br />
       <b>2. Idle RTC Display</b><br />
       <sub>Live time, weekday and date on the LCD</sub>
@@ -280,13 +280,13 @@ flowchart TD
 <table>
   <tr>
     <td align="center">
-      <img src="images/05-lcd-visitor-id-input_1.jpeg" alt="LCD visitor ID input screen" width="360" />
+      <img src="images/05-lcd-visitor-id-input.jpeg" alt="LCD visitor ID input screen" width="360" />
       <br />
       <b>3. Visitor ID Input</b><br />
       <sub>Entering a 6-character ID such as <code>A26BC...</code> on the keypad</sub>
     </td>
     <td align="center">
-      <img src="images/06-lcd-entry-confirmed_1.jpeg" alt="LCD entry confirmed screen" width="360" />
+      <img src="images/06-lcd-entry-confirmed.jpeg" alt="LCD entry confirmed screen" width="360" />
       <br />
       <b>4. Entry Confirmed</b><br />
       <sub>Authorized ID accepted: <code>SUCCESS..</code> / <code>ENTRY_CONFIRM</code></sub>
@@ -308,13 +308,13 @@ flowchart TD
 <table>
   <tr>
     <td align="center">
-      <img src="images/07-lcd-admin-password-prompt_1.jpeg" alt="LCD admin password prompt" width="360" />
+      <img src="images/07-lcd-admin-password-prompt.jpeg" alt="LCD admin password prompt" width="360" />
       <br />
       <b>5. Masked Admin Password Prompt</b><br />
       <sub><code>ADMIN_ENT_PASS</code> with masked input</sub>
     </td>
     <td align="center">
-      <img src="images/08-lcd-auth-success_1.jpeg" alt="LCD authentication success" width="360" />
+      <img src="images/08-lcd-auth-success.jpeg" alt="LCD authentication success" width="360" />
       <br />
       <b>6. Authentication Verified</b><br />
       <sub><code>correct_pass</code> shown before the menu opens</sub>
@@ -322,13 +322,13 @@ flowchart TD
   </tr>
   <tr>
     <td align="center">
-      <img src="images/09-lcd-admin-menu_1.jpeg" alt="LCD admin RTC configuration menu" width="360" />
+      <img src="images/09-lcd-admin-menu.jpeg" alt="LCD admin RTC configuration menu" width="360" />
       <br />
       <b>7. Admin Configuration Menu</b><br />
       <sub><code>1=rtc 2=day 3=ex</code> / <code>4=date 5=time</code></sub>
     </td>
     <td align="center">
-      <img src="images/10-lcd-admin-update-day_1.jpeg" alt="LCD admin update day prompt" width="360" />
+      <img src="images/10-lcd-admin-update-day.jpeg" alt="LCD admin update day prompt" width="360" />
       <br />
       <b>8. Updating the Weekday</b><br />
       <sub><code>enter_day_0-6</code> (0 = SUN ... 6 = SATUR)</sub>
@@ -505,17 +505,17 @@ All cases below were verified on the physical board. UART evidence comes from th
 ├── logs/
 │   └── LOG_file.TXT                     # Captured UART0 audit log
 ├── images/
-│   ├── 01-hardware-setup-top-view_1.jpeg
-│   ├── 02-hardware-wiring-overview_1.jpeg
-│   ├── 03-lcd-startup-banner_1.jpeg
-│   ├── 04-lcd-rtc-idle-display_1.jpeg
-│   ├── 05-lcd-visitor-id-input_1.jpeg
-│   ├── 06-lcd-entry-confirmed_1.jpeg
-│   ├── 07-lcd-admin-password-prompt_1.jpeg
-│   ├── 08-lcd-auth-success_1.jpeg
-│   ├── 09-lcd-admin-menu_1.jpeg
-│   ├── 10-lcd-admin-update-day_1.jpeg
-│   └── 11-proteus-simulation-schematic_1.png
+│   ├── 01-hardware-setup-top-view.jpeg
+│   ├── 02-hardware-wiring-overview.jpeg
+│   ├── 03-lcd-startup-banner.jpeg
+│   ├── 04-lcd-rtc-idle-display.jpeg
+│   ├── 05-lcd-visitor-id-input.jpeg
+│   ├── 06-lcd-entry-confirmed.jpeg
+│   ├── 07-lcd-admin-password-prompt.jpeg
+│   ├── 08-lcd-auth-success.jpeg
+│   ├── 09-lcd-admin-menu.jpeg
+│   ├── 10-lcd-admin-update-day.jpeg
+│   └── 11-proteus-simulation-schematic.png
 └── REQUIRED_FILE_FOR_PROJECT_FINAL/
     └── REQUIRED_FILE_FOR_PROJECT/
         ├── smart_gate.c / .h        # Main entry, boot password, SW1/SW2 polling, config macros
@@ -610,7 +610,7 @@ The complete project report and milestone specification is included in the repos
 ## 15. Author and License
 
 **Author:** Axay
-**GitHub:** [@Axay Ram](https://github.com/your-username)
+**GitHub:** [AxayRam](https://github.com/your-username)
 
 **License:** add a `LICENSE` file (for example MIT) and update this section.
 
