@@ -20,21 +20,21 @@
 
 | # | Section | Description |
 | :---: | :--- | :--- |
-| **01** | [Project Overview] | Introduction, objectives and system functionality |
-| **02** | [Key Features]| Main features and system capabilities |
-| **03** | [Hardware Setup] | Development board and hardware components |
-| **04** | [System Architecture] | Hardware block diagram and firmware architecture |
-| **05** | [Pin Connections]| Pin mapping, Proteus schematic and clock configuration |
-| **06** | [System Workflow] | Complete flowchart and operational logic |
-| **07** | [Step-by-Step Operation]| System operation with LCD demonstrations |
-| **08** | [Keypad Layout and Demo Credentials] | Keypad pin mapping diagram, passwords and authorized IDs |
-| **09** | [UART0 Audit Log] | Serial communication and event logging |
-| **10** | [Test Results] | Functional testing and validation results |
-| **11** | [Repository Structure] | Source files, modules and project organization |
-| **12** | [Build and Flash Guide]| Keil µVision compilation and Flash Magic programming |
-| **13** | [Limitations and Future Scope] | Current limitations and future improvements |
-| **14** | [Documentation] | Project report and technical references |
-| **15** | [Author and License] | Author information and licensing |
+| **01** | Project Overview | Introduction, objectives and system functionality |
+| **02** | Key Features| Main features and system capabilities |
+| **03** | Hardware Setup | Development board and hardware components |
+| **04** | System Architecture | Hardware block diagram and firmware architecture |
+| **05** | Pin Connections| Pin mapping, Proteus schematic and clock configuration |
+| **06** | System Workflow | Complete flowchart and operational logic |
+| **07** | Step-by-Step Operation| System operation with LCD demonstrations |
+| **08** | Keypad Layout and Demo Credentials | Keypad pin mapping diagram, passwords and authorized IDs |
+| **09** | UART0 Audit Log | Serial communication and event logging |
+| **10** | Test Results | Functional testing and validation results |
+| **11** | Repository Structure | Source files, modules and project organization |
+| **12** | Build and Flash Guide| Keil µVision compilation and Flash Magic programming |
+| **13** | Limitations and Future Scope | Current limitations and future improvements |
+| **14** | Documentation | Project report and technical references |
+| **15** | Author and License | Author information and licensing |
 
 ---
 
