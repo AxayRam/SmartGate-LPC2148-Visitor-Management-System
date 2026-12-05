@@ -16,26 +16,25 @@
 
 ---
 
-## Table of Contents
+## 📑 Table of Contents
 
-| # | Section | What you will find |
-| :---: | :--- | :--- |
-| 1 | [Project Overview](#1-project-overview) | Goals and what the system does |
-| 2 | [Key Features](#2-key-features) | Feature summary |
-| 3 | [Hardware Setup](#3-hardware-setup) | Real board photos and components |
-| 4 | [System Architecture](#4-system-architecture) | Block diagram of hardware and firmware |
-| 5 | [Pin Connections](#5-pin-connections) | Proteus schematic, pinout, pin table, clock settings |
-| 6 | [System Workflow](#6-system-workflow) | Full flowchart: boot, entry, exit, admin |
-| 7 | [Step-by-Step Operation](#7-step-by-step-operation) | Walkthrough with live LCD photos |
-| 8 | [Keypad Layout and Demo Credentials](#8-keypad-layout-and-demo-credentials) | Keymap, passwords, authorized IDs |
-| 9 | [UART0 Audit Log](#9-uart0-audit-log) | Real captured serial terminal output |
-| 10 | [Test Results](#10-test-results) | Verified functional and edge cases |
-| 11 | [Repository Structure](#11-repository-structure) | Files and modules |
-| 12 | [Build and Flash Guide](#12-build-and-flash-guide) | Keil µVision and Flash Magic steps |
-| 13 | [Limitations and Future Scope](#13-limitations-and-future-scope) | Known constraints and upgrades |
-| 14 | [Documentation](#14-documentation) | Full project report |
-| 15 | [Author and License](#15-author-and-license) | Credits |
-
+| # | Section | Description |
+|:---:|---|---|
+| 01 | Project Overview | Introduction, objectives and system functionality |
+| 02 | Key Features | Main features and system capabilities |
+| 03 | Hardware Setup | Development board and hardware components |
+| 04 | System Architecture | Hardware block diagram and firmware architecture |
+| 05 | Pin Connections | Pin mapping, Proteus schematic and clock configuration |
+| 06 | System Workflow | Complete flowchart and operational logic |
+| 07 | Step-by-Step Operation | System operation with LCD demonstrations |
+| 08 | Keypad & Demo Credentials | Keypad layout, passwords and authorized IDs |
+| 09 | UART0 Audit Log | Serial communication and event logging |
+| 10 | Test Results | Functional testing and validation results |
+| 11 | Repository Structure | Source files, modules and project organization |
+| 12 | Build & Flash Guide | Keil µVision compilation and Flash Magic programming |
+| 13 | Limitations & Future Scope | Current limitations and future improvements |
+| 14 | Documentation | Project report and technical references |
+| 15 | Author & License | Author information and licensing |
 ---
 
 ## 1. Project Overview
