@@ -598,13 +598,6 @@ All cases below were verified on the physical board. UART evidence comes from th
 
 ---
 
-## 14. Documentation
-
-The complete project report and milestone specification is included in the repository root:
-
-`SmartGate - Authorized Visitor Management System with Password-Protected RTC Configuration.pdf`
-
----
 
 ## 15. Author and License
 
