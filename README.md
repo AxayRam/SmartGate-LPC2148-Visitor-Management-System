@@ -288,7 +288,7 @@ Implemented and tested on a **Vector India ARM7 (LPC2148) Advanced Development B
 ### 4x4 Matrix Keypad Pin Mapping (`keypad.c`)
 
 <div align="center">
-  <img src="images/12-keypad-pin-mapping.jpg" alt="4x4 Matrix Keypad Layout and LPC2148 Pin Mapping" width="700" />
+  <img src="images/4×4 Matrix Keypad Pin Mapping.png" alt="4x4 Matrix Keypad Layout and LPC2148 Pin Mapping" width="700" />
   <br />
   <b>4x4 Matrix Keypad Layout and LPC2148 Pin Mapping</b><br />
   <sub>Rows P1.16–P1.19 (GPIO Outputs) and Columns P1.20–P1.23 (GPIO Inputs with 20 ms debounce; <code>*</code> = Backspace, <code>#</code> = Confirm)</sub>
