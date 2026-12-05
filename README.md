@@ -19,22 +19,23 @@
 ## 📑 Table of Contents
 
 | # | Section | Description |
-|:---:|---|---|
-| 01 | Project Overview | Introduction, objectives and system functionality |
-| 02 | Key Features | Main features and system capabilities |
-| 03 | Hardware Setup | Development board and hardware components |
-| 04 | System Architecture | Hardware block diagram and firmware architecture |
-| 05 | Pin Connections | Pin mapping, Proteus schematic and clock configuration |
-| 06 | System Workflow | Complete flowchart and operational logic |
-| 07 | Step-by-Step Operation | System operation with LCD demonstrations |
-| 08 | Keypad & Demo Credentials | Keypad layout, passwords and authorized IDs |
-| 09 | UART0 Audit Log | Serial communication and event logging |
-| 10 | Test Results | Functional testing and validation results |
-| 11 | Repository Structure | Source files, modules and project organization |
-| 12 | Build & Flash Guide | Keil µVision compilation and Flash Magic programming |
-| 13 | Limitations & Future Scope | Current limitations and future improvements |
-| 14 | Documentation | Project report and technical references |
-| 15 | Author & License | Author information and licensing |
+| :---: | :--- | :--- |
+| **01** | [Project Overview](#1-project-overview) | Introduction, objectives and system functionality |
+| **02** | [Key Features](#2-key-features) | Main features and system capabilities |
+| **03** | [Hardware Setup](#3-hardware-setup) | Development board and hardware components |
+| **04** | [System Architecture](#4-system-architecture) | Hardware block diagram and firmware architecture |
+| **05** | [Pin Connections](#5-pin-connections) | Pin mapping, Proteus schematic and clock configuration |
+| **06** | [System Workflow](#6-system-workflow) | Complete flowchart and operational logic |
+| **07** | [Step-by-Step Operation](#7-step-by-step-operation) | System operation with LCD demonstrations |
+| **08** | [Keypad Layout and Demo Credentials](#8-keypad-layout-and-demo-credentials) | Keypad pin mapping diagram, passwords and authorized IDs |
+| **09** | [UART0 Audit Log](#9-uart0-audit-log) | Serial communication and event logging |
+| **10** | [Test Results](#10-test-results) | Functional testing and validation results |
+| **11** | [Repository Structure](#11-repository-structure) | Source files, modules and project organization |
+| **12** | [Build and Flash Guide](#12-build-and-flash-guide) | Keil µVision compilation and Flash Magic programming |
+| **13** | [Limitations and Future Scope](#13-limitations-and-future-scope) | Current limitations and future improvements |
+| **14** | [Documentation](#14-documentation) | Project report and technical references |
+| **15** | [Author and License](#15-author-and-license) | Author information and licensing |
+
 ---
 
 ## 1. Project Overview
@@ -58,15 +59,15 @@ The system is operated with a **4x4 matrix keypad**, three push buttons and a **
 
 | Feature | Description |
 | :--- | :--- |
-| Boot password | 4-digit password, 30 s lockout after 3 failures |
-| Authorized ID list | 10 IDs (`A26BC0` to `A26BC9`) stored in Flash |
-| Entry control | Valid ID check, duplicate detection, `GATE FULL` at 10 visitors |
-| Exit control | Searches active visitors, removes the record, calculates duration |
-| Live clock | Time, weekday and date on the LCD in idle mode |
-| Admin mode | `EINT1` interrupt, password protected, 3-attempt limit |
-| RTC editing | Year, month, day, weekday, hour, minute, second with leap-year validation |
-| Audit trail | Timestamped UART0 log at 9600 baud, 8N1 |
-| Input handling | Software debounce on keypad (20 ms) and switches (10 ms), `*` as backspace |
+| **Boot password** | 4-digit password, 30 s lockout after 3 failures |
+| **Authorized ID list** | 10 IDs (`A26BC0` to `A26BC9`) stored in Flash |
+| **Entry control** | Valid ID check, duplicate detection, `GATE FULL` at 10 visitors |
+| **Exit control** | Searches active visitors, removes the record, calculates duration |
+| **Live clock** | Time, weekday and date on the LCD in idle mode |
+| **Admin mode** | `EINT1` interrupt, password protected, 3-attempt limit |
+| **RTC editing** | Year, month, day, weekday, hour, minute, second with leap-year validation |
+| **Audit trail** | Timestamped UART0 log at 9600 baud, 8N1 |
+| **Input handling** | Software debounce on keypad (20 ms) and switches (10 ms), `*` as backspace |
 
 ---
 
@@ -98,6 +99,15 @@ Implemented and tested on a **Vector India ARM7 (LPC2148) Advanced Development B
 ---
 
 ## 4. System Architecture
+
+<div align="center">
+  <img src="images/13-system-architecture-diagram.jpeg" alt="Visitor Access Control System NXP LPC2148 Architecture Diagram" width="760" />
+  <br />
+  <b>Visitor Access Control System Architecture (NXP LPC2148)</b><br />
+  <sub>User inputs (4x4 keypad, SW1, SW2, SW3 EINT1), LPC2148 core subsystems (Flash, RTC, VIC, RAM) and LCD/UART0 outputs</sub>
+</div>
+
+<br />
 
 ```mermaid
 flowchart LR
@@ -194,6 +204,15 @@ flowchart LR
 ---
 
 ## 6. System Workflow
+
+<div align="center">
+  <img src="images/14-system-flowchart-diagram.jpeg" alt="SmartGate Complete System Flowchart Diagram" width="660" />
+  <br />
+  <b>SmartGate System Flowchart</b><br />
+  <sub>End-to-end execution flow across Boot Authentication, Idle Loop, Entry Mode, Exit Mode and Admin RTC Mode</sub>
+</div>
+
+<br />
 
 ```mermaid
 flowchart TD
@@ -301,7 +320,7 @@ flowchart TD
 1. Pressing `SW3` fires the `EINT1` interrupt service routine, which logs `ADMIN REQU` on UART0 and opens the admin menu.
 2. The admin enters the admin password, shown as `*` on the LCD. After 3 wrong attempts the LCD shows `auth fail` and UART0 logs `AUTHENTICATION FAIL`.
 3. On success the old RTC value is logged and the menu appears: `1=rtc 2=day 3=ex` / `4=date 5=time`.
-4. Each update is validated: year (2000-2099), month (1-12), day of month (leap-year aware), weekday (0-6, 0 = SUN), minute (0-59) and second (0-59). Choosing `3` logs the new RTC value and returns to normal mode.
+4. Each update is validated: year (2000-2099), month (1-12), day of month (leap-year aware), weekday (0-6, 0 = SUN), hour (0-12), minute (0-59) and second (0-59). Choosing `3` logs the new RTC value and returns to normal mode.
 
 <div align="center">
 <table>
@@ -340,7 +359,16 @@ flowchart TD
 
 ## 8. Keypad Layout and Demo Credentials
 
-### 4x4 Matrix Keypad Mapping (`keypad.c`)
+### 4x4 Matrix Keypad Pin Mapping (`keypad.c`)
+
+<div align="center">
+  <img src="images/12-keypad-pin-mapping.png" alt="4x4 Matrix Keypad Layout and LPC2148 Pin Mapping" width="700" />
+  <br />
+  <b>4x4 Matrix Keypad Layout and LPC2148 Pin Mapping</b><br />
+  <sub>Rows P1.16–P1.19 (GPIO Outputs) and Columns P1.20–P1.23 (GPIO Inputs with 20 ms debounce)</sub>
+</div>
+
+<br />
 
 | Row / Col | Col 0 (`P1.20`) | Col 1 (`P1.21`) | Col 2 (`P1.22`) | Col 3 (`P1.23`) |
 | :--- | :---: | :---: | :---: | :---: |
@@ -359,7 +387,7 @@ flowchart TD
 | Maximum occupancy | 10 visitors | `smart_gate.h` (`old[10]`) |
 | UART0 settings | 9600 baud, 8N1 | `smart_gate.h` / `uart.c` |
 
-> **Security note:** these credentials are hardcoded for laboratory demonstration only. Do not reuse them in a real deployment (see [Future Scope](#13-limitations-and-future-scope)).
+> **Security note:** these credentials are hardcoded for laboratory demonstration only. Do not reuse them in a real deployment (see [Limitations and Future Scope](#13-limitations-and-future-scope)).
 
 ---
 
@@ -514,19 +542,22 @@ All cases below were verified on the physical board. UART evidence comes from th
 │   ├── 08-lcd-auth-success.jpeg
 │   ├── 09-lcd-admin-menu.jpeg
 │   ├── 10-lcd-admin-update-day.jpeg
-│   └── 11-proteus-simulation-schematic.png
+│   ├── 11-proteus-simulation-schematic.png
+│   ├── 12-keypad-pin-mapping.png
+│   ├── 13-system-architecture-diagram.jpeg
+│   └── 14-system-flowchart-diagram.jpeg
 └── REQUIRED_FILE_FOR_PROJECT_FINAL/
     └── REQUIRED_FILE_FOR_PROJECT/
-        ├── smart_gate.c / .h        # Main entry, boot password, SW1/SW2 polling, config macros
-        ├── entry_mode.c / .h        # Flash ID list, duplicate and capacity checks
-        ├── exit_mode.c / .h         # Active visitor search, duration math, record removal
-        ├── admin_mode.c / .h        # Admin auth, RTC menu, leap-year validation, LCD clock
-        ├── intrupt_inti.c / .h      # EINT1 (P0.14) and VIC channel 15 setup and ISR
-        ├── keypad.c / .h            # 4x4 matrix scanning and 20 ms debounce
-        ├── lcd_init.c / .h          # 8-bit 16x2 LCD driver (cmd, data, string, int, float)
-        ├── rtc_init.c / .h          # LPC2148 RTC initialization
-        ├── uart.c / .h              # UART0 9600-8N1 TX/RX driver
-        └── delay.c / .h             # Microsecond, millisecond and second delays
+        ├── smart_gate.c / .h            # Main entry, boot password, SW1/SW2 polling, config macros
+        ├── entry_mode.c / .h            # Flash ID list, duplicate and capacity checks
+        ├── exit_mode.c / .h             # Active visitor search, duration math, record removal
+        ├── admin_mode.c / .h            # Admin auth, RTC menu, leap-year validation, LCD clock
+        ├── intrupt_inti.c / .h          # EINT1 (P0.14) and VIC channel 15 setup and ISR
+        ├── keypad.c / .h                # 4x4 matrix scanning and 20 ms debounce
+        ├── lcd_init.c / .h              # 8-bit 16x2 LCD driver (cmd, data, string, int, float)
+        ├── rtc_init.c / .h              # LPC2148 RTC initialization
+        ├── uart.c / .h                  # UART0 9600-8N1 TX/RX driver
+        └── delay.c / .h                 # Microsecond, millisecond and second delays
 ```
 
 ---
@@ -598,10 +629,16 @@ All cases below were verified on the physical board. UART evidence comes from th
 
 ---
 
+## 14. Documentation
+
+- **Project Report & Milestone Specification:** `SmartGate - Authorized Visitor Management System with Password-Protected RTC Configuration.pdf`
+- **Captured Hardware Serial Log:** `logs/LOG_file.TXT`
+
+---
 
 ## 15. Author and License
 
-**Author:** Axay
+**Author:** Axay  
 **GitHub:** [AxayRam](https://github.com/AxayRam)
 
 **License:** add a `LICENSE` file (for example MIT) and update this section.
