@@ -83,14 +83,6 @@ Implemented and tested on a **Vector India ARM7 (LPC2148) Advanced Development B
       <br />
       <b>Full Hardware Setup (Top View)</b><br />
       <sub>LPC2148 board, 16x2 LCD, 4x4 keypad, push buttons, USB power and UART0 DB9</sub>
-    </td>
-    <td align="center">
-      <img src="images/02-hardware-wiring-overview.jpeg" alt="SmartGate LPC2148 peripheral wiring overview" width="320" />
-      <br />
-      <b>Peripheral and Jumper Wiring</b><br />
-      <sub>Port 0 (LCD, UART, EINT1) and Port 1 (keypad, switches)</sub>
-    </td>
-  </tr>
 </table>
 </div>
 
