@@ -107,41 +107,6 @@ Implemented and tested on a **Vector India ARM7 (LPC2148) Advanced Development B
   <sub>User inputs (4x4 keypad, SW1, SW2, SW3 EINT1), LPC2148 core subsystems (Flash, RTC, VIC, RAM) and LCD/UART0 outputs</sub>
 </div>
 
-<br />
-
-```mermaid
-flowchart LR
-    subgraph Inputs["User and Control Inputs"]
-        KP["4x4 Matrix Keypad<br/>P1.16-P1.19 Rows, P1.20-P1.23 Cols<br/>ID, password and RTC input"]
-        SW1["SW1 Entry Switch<br/>P1.24 active-low"]
-        SW2["SW2 Exit Switch<br/>P1.25 active-low"]
-        SW3["SW3 Admin Interrupt<br/>P0.14 / EINT1 falling edge"]
-    end
-
-    subgraph MCU["NXP LPC2148 - ARM7TDMI-S - CCLK 60 MHz, PCLK 15 MHz"]
-        FLASH["Flash Memory<br/>Authorized IDs A26BC0-A26BC9<br/>System and admin passwords"]
-        VIC["VIC and EINT1 ISR<br/>Channel 15, Slot 0"]
-        RTC["On-chip RTC<br/>32.768 kHz crystal"]
-        LOGIC["Core Firmware Logic<br/>Validation, duration, leap-year check"]
-        RAM["RAM Visitor Records<br/>old[10] and occupancy count l"]
-    end
-
-    subgraph Outputs["Local and PC Outputs"]
-        LCD["16x2 LCD JHD 162A<br/>D0-D7: P0.16-P0.23, RS: P0.8, EN: P0.9"]
-        UART["UART0 to MAX232 to PC Terminal<br/>TXD0 P0.0, RXD0 P0.1, 9600 8N1"]
-    end
-
-    KP --> LOGIC
-    SW1 --> LOGIC
-    SW2 --> LOGIC
-    SW3 --> VIC --> LOGIC
-    FLASH --> LOGIC
-    RTC --> LOGIC
-    LOGIC <--> RAM
-    LOGIC --> LCD
-    LOGIC --> UART
-```
-
 ---
 
 ## 5. Pin Connections
@@ -211,45 +176,6 @@ flowchart LR
   <b>SmartGate System Flowchart</b><br />
   <sub>End-to-end execution flow across Boot Authentication, Idle Loop, Entry Mode, Exit Mode and Admin RTC Mode</sub>
 </div>
-
-<br />
-
-```mermaid
-flowchart TD
-    START(["Power on / Reset"]) --> INIT["Initialize EINT1/VIC, RTC, UART0, Keypad, LCD"]
-    INIT --> BANNER["LCD: SMART_GATE and SYSTEM ON<br/>Boot banner sent on UART0"]
-    BANNER --> SYSPASS["Prompt SYS_ENT_PASS<br/>Read 4-digit password"]
-
-    SYSPASS --> CHK_SYS{"Password correct?"}
-    CHK_SYS -- "No, fewer than 3 tries" --> WRONG_SYS["Display wrong_pass"] --> SYSPASS
-    CHK_SYS -- "No, 3 tries used" --> LOCK30["Lock system for 30 s<br/>Log SYSTEM LOCK on UART0"] --> SYSPASS
-    CHK_SYS -- "Yes" --> IDLE["Main loop: live RTC on LCD<br/>HH:MM:SS DAY and DD/MM/YYYY"]
-
-    IDLE --> POLL_SW{"Which input?"}
-
-    POLL_SW -- "SW1 P1.24" --> ENT_CAP{"Gate full?<br/>10 inside"}
-    ENT_CAP -- "Yes" --> ENT_FULL["LCD and UART: GATE FULL"] --> IDLE
-    ENT_CAP -- "No" --> ENT_ID["Read 6-char ID<br/>Enter_ID prompt"]
-    ENT_ID --> ENT_VAL{"ID check"}
-    ENT_VAL -- "Valid and outside" --> ENT_OK["Save timestamp in old[l], l++<br/>LCD: ENTRY_CONFIRM, UART log"] --> IDLE
-    ENT_VAL -- "Already inside" --> ENT_DUP["LCD: ALREADY INSIDE, UART log"] --> IDLE
-    ENT_VAL -- "Unknown ID" --> ENT_INV["LCD: INVALID ID, UART log"] --> IDLE
-
-    POLL_SW -- "SW2 P1.25" --> EXT_EMP{"Anyone inside?"}
-    EXT_EMP -- "No" --> EXT_NONE["LCD: NO MEMBER INSIDE"] --> IDLE
-    EXT_EMP -- "Yes" --> EXT_ID["Read 6-char ID<br/>EXIT_ID prompt"]
-    EXT_ID --> EXT_FND{"Found in old array?"}
-    EXT_FND -- "Yes" --> EXT_OK["Compute duration HH:MM:SS<br/>Remove record, l--<br/>LCD: EXIT_CONFIRM, UART log"] --> IDLE
-    EXT_FND -- "No" --> EXT_NO["LCD: NO_ENTRY_AVAIL, UART log"] --> IDLE
-
-    POLL_SW -- "SW3 EINT1 P0.14" --> ADM_PASS["Log ADMIN REQU<br/>Prompt ADMIN_ENT_PASS"]
-    ADM_PASS --> CHK_ADM{"Admin password correct?"}
-    CHK_ADM -- "No, fewer than 3 tries" --> ADM_WRG["Display wrong_pass"] --> ADM_PASS
-    CHK_ADM -- "No, 3 tries used" --> ADM_FAIL["Display auth fail<br/>Log AUTHENTICATION FAIL"] --> IDLE
-    CHK_ADM -- "Yes" --> ADM_MENU["Log old RTC<br/>Menu: 1 rtc, 2 day, 3 exit, 4 date, 5 time"]
-    ADM_MENU -- "1, 2, 4, 5" --> ADM_UPD["Update and validate<br/>leap-year aware"] --> ADM_MENU
-    ADM_MENU -- "3 Exit" --> ADM_EXIT["Log new RTC on UART0<br/>Return from ISR"] --> IDLE
-```
 
 ---
 
@@ -362,20 +288,11 @@ flowchart TD
 ### 4x4 Matrix Keypad Pin Mapping (`keypad.c`)
 
 <div align="center">
-  <img src="images/12-keypad-pin-mapping.png" alt="4x4 Matrix Keypad Layout and LPC2148 Pin Mapping" width="700" />
+  <img src="images/12-keypad-pin-mapping.jpg" alt="4x4 Matrix Keypad Layout and LPC2148 Pin Mapping" width="700" />
   <br />
   <b>4x4 Matrix Keypad Layout and LPC2148 Pin Mapping</b><br />
-  <sub>Rows P1.16–P1.19 (GPIO Outputs) and Columns P1.20–P1.23 (GPIO Inputs with 20 ms debounce)</sub>
+  <sub>Rows P1.16–P1.19 (GPIO Outputs) and Columns P1.20–P1.23 (GPIO Inputs with 20 ms debounce; <code>*</code> = Backspace, <code>#</code> = Confirm)</sub>
 </div>
-
-<br />
-
-| Row / Col | Col 0 (`P1.20`) | Col 1 (`P1.21`) | Col 2 (`P1.22`) | Col 3 (`P1.23`) |
-| :--- | :---: | :---: | :---: | :---: |
-| **Row 0 (`P1.16`)** | `1` | `2` | `3` | `A` |
-| **Row 1 (`P1.17`)** | `4` | `5` | `6` | `B` |
-| **Row 2 (`P1.18`)** | `7` | `8` | `9` | `C` |
-| **Row 3 (`P1.19`)** | `*` (backspace) | `0` | `#` (confirm) | `D` |
 
 ### Demo Constants
 
@@ -543,7 +460,7 @@ All cases below were verified on the physical board. UART evidence comes from th
 │   ├── 09-lcd-admin-menu.jpeg
 │   ├── 10-lcd-admin-update-day.jpeg
 │   ├── 11-proteus-simulation-schematic.png
-│   ├── 12-keypad-pin-mapping.png
+│   ├── 12-keypad-pin-mapping.jpg
 │   ├── 13-system-architecture-diagram.jpeg
 │   └── 14-system-flowchart-diagram.jpeg
 └── REQUIRED_FILE_FOR_PROJECT_FINAL/
