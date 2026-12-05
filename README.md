@@ -435,7 +435,6 @@ All cases below were verified on the physical board. UART evidence comes from th
 | 11 | Admin wrong password | `AUTHANTICATION FAIL` logged after 3 failures | Pass |
 | 12 | Admin correct password | `correct_pass`, menu opens, RTC edited | Pass |
 | 13 | RTC editing log | `old` and `new` RTC values printed (`SAT` changed to `THU`) | Pass |
-| 14 | Midnight rollover and leap-year logic | Handled in firmware (`+86400 s`, leap-year validation) | Verified in code |
 
 ---
 
