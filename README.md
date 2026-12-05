@@ -123,24 +123,32 @@ Implemented and tested on a **Vector India ARM7 (LPC2148) Advanced Development B
 ### LPC2148 Pinout
 
 ```text
-                       +-----------------------------------+
-                       |           NXP LPC2148             |
-                       |           (ARM7TDMI-S)            |
-                       |                                   |
-  UART0 TXD0 --------> | P0.0                       P1.16  | -----> Keypad Row 0 (R0)
-  UART0 RXD0 <-------- | P0.1                       P1.17  | -----> Keypad Row 1 (R1)
-                       |                            P1.18  | -----> Keypad Row 2 (R2)
-  LCD RS ------------> | P0.8                       P1.19  | -----> Keypad Row 3 (R3)
-  LCD EN ------------> | P0.9                       P1.20  | <----- Keypad Col 0 (C0)
-  (LCD RW -> GND)      |                            P1.21  | <----- Keypad Col 1 (C1)
-                       |                            P1.22  | <----- Keypad Col 2 (C2)
-  SW3 (Admin EINT1) -> | P0.14 (EINT1 / VIC Ch.15)  P1.23  | <----- Keypad Col 3 (C3)
-                       |                            P1.24  | <----- SW1 (Entry Switch)
-  LCD D0 - D7 -------> | P0.16 - P0.23 (8-bit bus)  P1.25  | <----- SW2 (Exit Switch)
-                       |                                   |
-  32.768 kHz XTAL ---> | RTCX1 / RTCX2 (on-chip RTC)       |
-  12 MHz XTAL -------> | XTAL1 / XTAL2 (CCLK 60 MHz)       |
-                       +-----------------------------------+
+                         ┌───────────────────────────────────┐
+                         │            LPC2148 (U1)           │
+                         │          ARM7TDMI-S, 3.3V         │
+                         │                                   │
+ Virtual Terminal RXD ◄──┤ P0.0  (TXD0)             P1.16 ───┼──► Keypad Row A
+ Virtual Terminal TXD ──►┤ P0.1  (RXD0)             P1.17 ───┼──► Keypad Row B
+                         │                          P1.18 ───┼──► Keypad Row C
+ LCD RS ◄────────────────┤ P0.8                     P1.19 ───┼──► Keypad Row D
+ LCD E  ◄────────────────┤ P0.9                              │
+ LCD RW ── GND           │                          P1.20 ◄──┼─── Keypad Col 1
+                         │                          P1.21 ◄──┼─── Keypad Col 2
+ SW3 (Admin) ───────────►┤ P0.14 (EINT1)            P1.22 ◄──┼─── Keypad Col 3
+   + R1 10k pull-up→3.3V │                          P1.23 ◄──┼─── Keypad Col 4
+                         │                                   │
+ LCD D0 ◄────────────────┤ P0.16                    P1.24 ◄──┼─── SW1 (Entry) → GND
+ LCD D1 ◄────────────────┤ P0.17                    P1.25 ◄──┼─── SW2 (Exit)  → GND
+ LCD D2 ◄────────────────┤ P0.18                             │
+ LCD D3 ◄────────────────┤ P0.19                             │
+ LCD D4 ◄────────────────┤ P0.20                             │
+ LCD D5 ◄────────────────┤ P0.21                             │
+ LCD D6 ◄────────────────┤ P0.22                             │
+ LCD D7 ◄────────────────┤ P0.23                             │
+                         │                                   │
+ +3.3V ─────────────────►┤ VBAT, VREF, VA, V3 (×3), RST      │
+ GND ───────────────────►┤ VSS, VSSA                         │
+                         └───────────────────────────────────┘
 ```
 
 ### Pin Configuration Table
