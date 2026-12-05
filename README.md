@@ -114,7 +114,7 @@ Implemented and tested on a **Vector India ARM7 (LPC2148) Advanced Development B
 ### Proteus Simulation Schematic
 
 <div align="center">
-  <img src="images/Screenshot 2026-12-05 150119.png" alt="SmartGate Proteus simulation schematic" width="680" />
+  <img src="images/gate_smart.SVG" alt="SmartGate Proteus simulation schematic" width="680" />
   <br />
   <b>Proteus Circuit Schematic (ARM7 / LPC21xx simulation)</b><br />
   <sub>LM016L LCD (data P0.16-P0.23, RS = P0.8, EN = P0.9), 4x4 keypad (P1.16-P1.23), SW1/SW2 (P1.24/P1.25), SW3 on EINT1 with 10k pull-up (P0.14), UART0 through COMPIM and virtual terminal (P0.0/P0.1)</sub>
