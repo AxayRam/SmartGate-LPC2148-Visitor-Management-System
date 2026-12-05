@@ -1,46 +1,77 @@
+//admin mode file for this project to update rtc and based on inttrupt accure  
 #include "smart_gate.h"
 
+
+//gloabal variable for loop iteration for password  
 int i;
 char k;
+//admini momde enter default password store in flash memory 
 int pass = 1111;
+//this is for day using 2d array  more string  (day name as a string) 
 char day[][7] = {"SUN", "MON", "TUES", "WEDNES", "THURS", "FRI", "SATUR"};
 
 /*----------------------------------------------------------------------------
  * Update Full RTC (Day, Time, Date)
  *----------------------------------------------------------------------------*/
+//if press 1.option to going to update full rtc  date,time,day this function for full update rtc setting
 void update_RTC(void) {
+
+  //lcd clear cmd
   lcd_cmd(0x01);
-  lcd_cmd(0x80);
+  //lcd set cursor to postion 1 st line first position cmd 
+   lcd_cmd(0x80);
+  //passing this string in lcd 
   lcd_str("update_rtc");
+  //wait 2 sec delay this string available in 2 sec in lcd
   delay_s(2);
 
+  //call this function for a update day information 
   update_day();
+  //call this function for update time -> hour ,min,sec
   update_time();
+  //class this function for update date  ->year,month ,time
   update_dates();
 }
+//rtc update function end
+
 
 /*----------------------------------------------------------------------------
  * Update Date (Year -> Month -> Date)
  *----------------------------------------------------------------------------*/
+
+//this function use for update dates 
 void update_dates(void) {
+  //update date function first update year call this function 
   update_year();
+  //update month funtion for update month after call this function 
   update_month();
+  //update date using this function and update full
   update_date();
 }
 
 /* Update Year (2000 - 2099) */
 void update_year(void) {
 j:
+
+  //clear a display cmd
   lcd_cmd(0x01);
+  //sed cursor to line one cursor first position 
   lcd_cmd(0x80);
+  //send this string to lcd
   lcd_str("enter_year");
+  // for pass work internation  4 time for password entry and last for # for save and * for back space
   i = 5;
+  //set cursor to second line
   lcd_cmd(0xc0);
+  //this RTC SFR in arm7 for year 
   YEAR = 0;
 
+  //for password loop start 
   while (i) {
+    //find key using this find_key function and store in to k variable 
     k = find_key();
 
+     
     if (k == '*') {
       if (i < 5) {
         YEAR = YEAR / 10;
