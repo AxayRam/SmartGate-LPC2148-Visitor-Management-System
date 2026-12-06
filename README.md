@@ -442,38 +442,35 @@ All cases below were verified on the physical board. UART evidence comes from th
 
 ```text
 .
+└── images/
 ├── README.md
-├── .gitignore
-├── SmartGate - Authorized Visitor Management System with Password-Protected RTC Configuration.pdf
-├── logs/
-│   └── LOG_file.TXT                     # Captured UART0 audit log
-├── images/
-│   ├── 01-hardware-setup-top-view.jpeg
-│   ├── 02-hardware-wiring-overview.jpeg
-│   ├── 03-lcd-startup-banner.jpeg
-│   ├── 04-lcd-rtc-idle-display.jpeg
-│   ├── 05-lcd-visitor-id-input.jpeg
-│   ├── 06-lcd-entry-confirmed.jpeg
-│   ├── 07-lcd-admin-password-prompt.jpeg
-│   ├── 08-lcd-auth-success.jpeg
-│   ├── 09-lcd-admin-menu.jpeg
-│   ├── 10-lcd-admin-update-day.jpeg
-│   ├── 11-proteus-simulation-schematic.png
-│   ├── 12-keypad-pin-mapping.jpg
-│   ├── 13-system-architecture-diagram.jpeg
-│   └── 14-system-flowchart-diagram.jpeg
-└── REQUIRED_FILE_FOR_PROJECT_FINAL/
-    └── REQUIRED_FILE_FOR_PROJECT/
-        ├── smart_gate.c / .h            # Main entry, boot password, SW1/SW2 polling, config macros
-        ├── entry_mode.c / .h            # Flash ID list, duplicate and capacity checks
-        ├── exit_mode.c / .h             # Active visitor search, duration math, record removal
-        ├── admin_mode.c / .h            # Admin auth, RTC menu, leap-year validation, LCD clock
-        ├── intrupt_inti.c / .h          # EINT1 (P0.14) and VIC channel 15 setup and ISR
-        ├── keypad.c / .h                # 4x4 matrix scanning and 20 ms debounce
-        ├── lcd_init.c / .h              # 8-bit 16x2 LCD driver (cmd, data, string, int, float)
-        ├── rtc_init.c / .h              # LPC2148 RTC initialization
-        ├── uart.c / .h                  # UART0 9600-8N1 TX/RX driver
-        └── delay.c / .h                 # Microsecond, millisecond and second delays
+├── LOG_file.TXT                         # Captured UART0 audit log
+├── smart_gate.c / .h                    # Main entry, boot password, SW1/SW2 polling, config macros
+├── entry_mode.c / .h                    # Flash ID list, duplicate and capacity checks
+├── exit_mode.c / .h                     # Active visitor search, duration math, record removal
+├── admin_mode.c / .h                    # Admin auth, RTC menu, leap-year validation, LCD clock
+├── intrupt_inti.c / .h                  # EINT1 (P0.14) and VIC channel 15 setup and ISR
+├── keypad.c / .h                        # 4x4 matrix scanning and 20 ms debounce
+├── lcd_init.c / .h                      # 8-bit 16x2 LCD driver (cmd, data, string, int, float)
+├── rtc_init.c / .h                      # LPC2148 RTC initialization
+├── uart.c / .h                          # UART0 9600-8N1 TX/RX driver
+├── delay.c / .h                         # Microsecond, millisecond and second delays
+
+    ├── 01-hardware-setup-top-view.jpeg
+    ├── 02-hardware-wiring-overview.jpeg
+    ├── 03-lcd-startup-banner.jpeg
+    ├── 04-lcd-rtc-idle-display.jpeg
+    ├── 05-lcd-visitor-id-input.jpeg
+    ├── 06-lcd-entry-confirmed.jpeg
+    ├── 07-lcd-admin-password-prompt.jpeg
+    ├── 08-lcd-auth-success.jpeg
+    ├── 09-lcd-admin-menu.jpeg
+    ├── 10-lcd-admin-update-day.jpeg
+    ├── 11-proteus-simulation-schematic.png
+    ├── 13-system-architecture-diagram.jpeg
+    ├── 14-system-flowchart-diagram.jpeg
+    ├── 4×4 Matrix Keypad Pin Mapping.png
+    └── gate_smart.SVG
 ```
 
 ---
