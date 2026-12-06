@@ -442,7 +442,6 @@ All cases below were verified on the physical board. UART evidence comes from th
 
 ```text
 .
-└── images/
 ├── README.md
 ├── LOG_file.TXT                         # Captured UART0 audit log
 ├── smart_gate.c / .h                    # Main entry, boot password, SW1/SW2 polling, config macros
@@ -455,7 +454,7 @@ All cases below were verified on the physical board. UART evidence comes from th
 ├── rtc_init.c / .h                      # LPC2148 RTC initialization
 ├── uart.c / .h                          # UART0 9600-8N1 TX/RX driver
 ├── delay.c / .h                         # Microsecond, millisecond and second delays
-
+└── images/
     ├── 01-hardware-setup-top-view.jpeg
     ├── 02-hardware-wiring-overview.jpeg
     ├── 03-lcd-startup-banner.jpeg
