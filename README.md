@@ -33,8 +33,7 @@
 | **11** | Repository Structure | Source files, modules and project organization |
 | **12** | Build and Flash Guide| Keil µVision compilation and Flash Magic programming |
 | **13** | Limitations and Future Scope | Current limitations and future improvements |
-| **14** | Documentation | Project report and technical references |
-| **15** | Author and License | Author information and licensing |
+| **14** | Author and License | Author information and licensing |
 
 ---
 
@@ -544,12 +543,9 @@ All cases below were verified on the physical board. UART evidence comes from th
 - **Admin menu in the main loop:** use the interrupt only to set a flag, and handle the menu outside the ISR.
 
 ---
-
-## 15. Author and License
+## 14. Author and License
 
 **Author:** Axay  
 **GitHub:** [AxayRam](https://github.com/AxayRam)
-
 **License:** add a `LICENSE` file (for example MIT) and update this section.
-
 If this project helped you, consider giving the repository a star.
