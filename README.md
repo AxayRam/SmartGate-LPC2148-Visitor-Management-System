@@ -171,7 +171,7 @@ Implemented and tested on a **Vector India ARM7 (LPC2148) Advanced Development B
 ## 6. System Workflow
 
 <div align="center">
-  <img src="images/WhatsApp Image 2026-12-05 at 10.33.22 AM.jpeg" alt="SmartGate Complete System Flowchart Diagram" width="660" />
+  <img src="images/14-system-flowchart-diagram.jpeg" alt="SmartGate Complete System Flowchart Diagram" width="660" />
   <br />
   <b>SmartGate System Flowchart</b><br />
   <sub>End-to-end execution flow across Boot Authentication, Idle Loop, Entry Mode, Exit Mode and Admin RTC Mode</sub>
