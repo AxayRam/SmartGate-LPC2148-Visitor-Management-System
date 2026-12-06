@@ -476,42 +476,46 @@ All cases below were verified on the physical board. UART evidence comes from th
 
 ## 12. Build and Flash Guide
 
-### Requirements
+### What You Need
 
-| Tool | Purpose |
+| Tool | What It Does |
 | :--- | :--- |
-| Keil µVision (with ARM7 support) | Compile the project |
-| Flash Magic | Program the board over UART0 (ISP) |
-| PuTTY / Tera Term | View the UART0 audit log |
-| LPC2148 development board, 4x4 keypad, USB-serial cable | Hardware |
+| **Keil µVision (ARM7)** | Compiles the C code into a `.hex` file |
+| **Flash Magic** | Uploads the `.hex` file to the LPC2148 board |
+| **PuTTY or Tera Term** | Shows live UART0 logs on your PC |
+| **Hardware** | LPC2148 board, 4x4 keypad, 16x2 LCD, USB-to-Serial cable |
 
-### Steps
+### 5 Easy Steps to Build & Run
 
-1. **Create the Keil project**
-   - Select device **NXP LPC2148** and include the standard `Startup.s`.
-   - Add all `.c` and `.h` files from `REQUIRED_FILE_FOR_PROJECT_FINAL/REQUIRED_FILE_FOR_PROJECT/`.
-2. **Configure target options**
-   - Set **Target > Xtal (MHz)** to `12.0`.
-   - Under **Output**, enable **Create HEX File**.
-3. **Build**
-   - Press `F7` and confirm `0 Error(s)`.
-4. **Flash with Flash Magic**
-   - Put the board in **ISP mode** and connect UART0 to the PC.
-   - Select `LPC2148`, the correct COM port, `9600` baud and `12.000` MHz oscillator.
-   - Load the `.hex` file and click **Start**.
-5. **Run**
-   - Switch ISP mode off and press **RST**.
-   - Open a serial terminal at `9600 8N1` to watch the audit log.
+1. **Download the Code**
+   - Click **Code → Download ZIP** on GitHub (or run `git clone`) and extract the folder.
+2. **Create the Keil Project**
+   - Open Keil µVision → **Project → New µVision Project** inside the extracted project folder.
+   - Select **NXP → LPC2148**. When Keil asks to add `Startup.s`, click **Yes**.
+   - Right-click **Source Group 1 → Add Existing Files to Group** and add all **`.c`** files (`smart_gate.c`, `admin_mode.c`, `entry_mode.c`, `exit_mode.c`, `intrupt_inti.c`, `keypad.c`, `lcd_init.c`, `rtc_init.c`, `uart.c`, `delay.c`).
+3. **Create `.hex` File & Build**
+   - Open **Project → Options for Target**:
+     - Under **Target**, set **Xtal (MHz)** to `12.0`.
+     - Under **Output**, check **Create HEX File**.
+   - Press **`F7`** to build and confirm **`0 Error(s)`**.
+4. **Upload (Flash) to LPC2148**
+   - Turn **ISP** switch **ON** on the board and connect the serial/USB cable.
+   - Open **Flash Magic** → choose **LPC2148**, your **COM port**, **9600** baud, and **12.000 MHz**.
+   - Browse to your `.hex` file and click **Start**.
+5. **Run & View Live Logs**
+   - Turn **ISP** switch **OFF** and press **RST** on the board.
+   - Open **PuTTY** or **Tera Term** on the same COM port at **9600 baud, 8N1**.
+   - Enter boot password **`2508`** on the keypad to start!
 
-### Troubleshooting
+### Quick Troubleshooting
 
-| Problem | Likely cause | Fix |
-| :--- | :--- | :--- |
-| Flash Magic cannot connect | ISP mode not enabled or wrong COM port | Enable ISP, check the COM port and cable |
-| LCD shows blocks or nothing | Wrong wiring or contrast | Recheck RS/EN/D0-D7 wiring, adjust the contrast knob |
-| Garbled UART text | Wrong baud rate or crystal setting | Use `9600 8N1` and 12 MHz crystal setting |
-| Keypad keys wrong | Row/column wires swapped | Verify `P1.16-P1.19` (rows) and `P1.20-P1.23` (columns) |
-| Admin mode does not start | `EINT1` wiring or pull-up missing | Check `P0.14` connection and the pull-up resistor |
+| Problem | Easy Fix |
+| :--- | :--- |
+| **Flash Magic won't connect** | Make sure **ISP** switch is ON, USB-serial cable is plugged in, and correct **COM port** is selected in Device Manager. |
+| **LCD is blank or shows black boxes** | Check `RS (P0.8)`, `EN (P0.9)`, `D0–D7 (P0.16–P0.23)` wires and turn the **contrast potentiometer** on the board. |
+| **Garbage text in PuTTY / Tera Term** | Set serial speed to **`9600` baud, 8N1** and verify Keil **Xtal = `12.0 MHz`**. |
+| **Wrong keys typed from keypad** | Check that rows are on `P1.16–P1.19` and columns are on `P1.20–P1.23` (not swapped). |
+| **Admin button (`SW3`) does nothing** | Check `P0.14` connection and make sure the `10k` pull-up resistor is connected. |
 
 ---
 
