@@ -93,7 +93,7 @@ Implemented and tested on a **Vector India ARM7 (LPC2148) Advanced Development B
 ## 4. System Architecture
 
 <div align="center">
-  <img src="images/WhatsApp Image 2026-12-05 at 10.25.58 AM.jpeg" alt="Visitor Access Control System NXP LPC2148 Architecture Diagram" width="760" />
+  <img src="images/13-system-architecture-diagram.jpeg" alt="Visitor Access Control System NXP LPC2148 Architecture Diagram" width="760" />
   <br />
   <b>Visitor Access Control System Architecture (NXP LPC2148)</b><br />
   <sub>User inputs (4x4 keypad, SW1, SW2, SW3 EINT1), LPC2148 core subsystems (Flash, RTC, VIC, RAM) and LCD/UART0 outputs</sub>
