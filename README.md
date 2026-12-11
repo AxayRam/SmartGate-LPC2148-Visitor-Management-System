@@ -442,17 +442,29 @@ All cases below were verified on the physical board. UART evidence comes from th
 ```text
 .
 ├── README.md
-├── LOG_file.TXT                         # Captured UART0 audit log
-├── smart_gate.c / .h                    # Main entry, boot password, SW1/SW2 polling, config macros
-├── entry_mode.c / .h                    # Flash ID list, duplicate and capacity checks
-├── exit_mode.c / .h                     # Active visitor search, duration math, record removal
-├── admin_mode.c / .h                    # Admin auth, RTC menu, leap-year validation, LCD clock
-├── intrupt_inti.c / .h                  # EINT1 (P0.14) and VIC channel 15 setup and ISR
-├── keypad.c / .h                        # 4x4 matrix scanning and 20 ms debounce
-├── lcd_init.c / .h                      # 8-bit 16x2 LCD driver (cmd, data, string, int, float)
-├── rtc_init.c / .h                      # LPC2148 RTC initialization
-├── uart.c / .h                          # UART0 9600-8N1 TX/RX driver
-├── delay.c / .h                         # Microsecond, millisecond and second delays
+├── LOG_file.TXT                                 # Captured UART0 audit log
+├── SMART_GATE.c/                                # Firmware C source files
+│   ├── smart_gate.c                             # Main entry, boot password, SW1/SW2 polling
+│   ├── entry_mode.c                             # Flash ID list, duplicate & capacity checks
+│   ├── exit_mode.c                              # Active visitor search, duration math, removal
+│   ├── admin_mode.c                             # Admin auth, RTC menu, leap-year validation, LCD clock
+│   ├── intrupt_inti.c                           # EINT1 (P0.14) and VIC channel 15 setup & ISR
+│   ├── keypad.c                                 # 4x4 matrix scanning and 20 ms debounce
+│   ├── lcd_init.c                               # 8-bit 16x2 LCD driver (cmd, data, string, int, float)
+│   ├── rtc_init.c                               # LPC2148 RTC initialization
+│   ├── uart.c                                   # UART0 9600-8N1 TX/RX driver
+│   └── delay.c                                  # Microsecond, millisecond & second delays
+├── SMART_GATE.h/                                # Firmware header files
+│   ├── smart_gate.h                             # Master header, struct, clock & UART macros
+│   ├── entry_mode.h                             # Entry mode prototype
+│   ├── exit_mode.h                              # Exit mode prototype
+│   ├── admin_mode.h                             # Admin mode & RTC update prototypes
+│   ├── intrupt_inti.h                           # EINT1 & ISR prototypes
+│   ├── keypad.h                                 # 4x4 keypad prototypes
+│   ├── lcd_init.h                               # 16x2 LCD driver prototypes
+│   ├── rtc_init.h                               # RTC init prototype
+│   ├── uart.h                                   # UART0 driver prototypes
+│   └── delay.h                                  # Software delay prototypes
 └── images/
     ├── 01-hardware-setup-top-view.jpeg
     ├── 02-hardware-wiring-overview.jpeg
