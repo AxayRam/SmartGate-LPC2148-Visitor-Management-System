@@ -560,6 +560,6 @@ All cases below were verified on the physical board. UART evidence comes from th
 **Author:** Axay  
 **GitHub:** [AxayRam](https://github.com/AxayRam)
 
-**License:** add a `LICENSE` file (for example MIT) and update this section.
+**License:** add a `LICENSE` file update this section.
 
 If this project helped you, consider giving the repository a star.
